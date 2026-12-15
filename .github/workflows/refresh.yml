@@ -43,8 +43,8 @@ jobs:
       - name: 安装 staticrypt
         run: |
           cd $HOME/appsflyer/.tools
-          npm init -y >/dev/null 2>&1
-          npm i staticrypt --silent
+          npm init -y
+          npm install staticrypt --no-audit --no-fund
 
       - name: 拉数据 → 重算 → 重新加密
         env:
