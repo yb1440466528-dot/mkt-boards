@@ -42,9 +42,8 @@ jobs:
 
       - name: 安装 staticrypt
         run: |
-          cd $HOME/appsflyer/.tools
-          npm init -y
-          npm install staticrypt --no-audit --no-fund
+          npm install --prefix $HOME/appsflyer/.tools staticrypt --no-audit --no-fund
+          ls $HOME/appsflyer/.tools/node_modules/staticrypt/cli/index.js
 
       - name: 拉数据 → 重算 → 重新加密
         env:
