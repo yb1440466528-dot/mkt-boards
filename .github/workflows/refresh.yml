@@ -36,9 +36,9 @@ jobs:
           mkdir -p $AF/af_data/material $AF/dashboard $AF/site_src $AF/site $AF/.tools
           cp pipeline/*.py $AF/
           cp pipeline/data/* $AF/af_data/material/
-          cp -r site/assets $AF/dashboard/assets
+          cp -r assets $AF/dashboard/assets
           cp site_src/index.html $AF/site_src/
-          cp site/*.html $AF/site/ || true
+          cp *.html $AF/site/ || true
 
       - name: 安装 staticrypt
         run: |
@@ -60,7 +60,7 @@ jobs:
       - name: 回写产物到仓库
         run: |
           AF=$HOME/appsflyer
-          cp $AF/site/*.html site/
+          cp $AF/site/*.html ./
           cp $AF/af_data/material/*.csv pipeline/data/
           cp $AF/af_data/material/*.json pipeline/data/
           cp $AF/af_data/refresh_state.json pipeline/data/ 2>/dev/null || true
