@@ -1,0 +1,78 @@
+name: 刷新看板
+
+# 触发方式：
+#   1) 每天北京时间 09:00 自动跑一次
+#   2) 其余情况全部手动：Actions 页面点「Run workflow」
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 1 * * *'      # 01:00 UTC = 09:00 北京时间
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 准备本地工作目录（脚本按 ~/appsflyer 布局跑）
+        run: |
+          AF=$HOME/appsflyer
+          mkdir -p $AF/af_data/material $AF/dashboard $AF/site_src $AF/site $AF/.tools
+          cp pipeline/*.py $AF/
+          cp pipeline/data/* $AF/af_data/material/
+          cp -r site/assets $AF/dashboard/assets
+          cp site_src/index.html $AF/site_src/
+          cp site/*.html $AF/site/ || true
+
+      - name: 安装 staticrypt
+        run: |
+          cd $HOME/appsflyer/.tools
+          npm init -y >/dev/null 2>&1
+          npm i staticrypt --silent
+
+      - name: 拉数据 → 重算 → 重新加密
+        env:
+          APPSFLYER_MCP_TOKEN: ${{ secrets.APPSFLYER_MCP_TOKEN }}
+          APPSFLYER_TOKEN: ${{ secrets.APPSFLYER_TOKEN }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          TZ: Asia/Shanghai
+        run: |
+          cd $HOME/appsflyer
+          python refresh_data.py --to "$(date +%F)"
+          python build_site.py
+
+      - name: 回写产物到仓库
+        run: |
+          AF=$HOME/appsflyer
+          cp $AF/site/*.html site/
+          cp $AF/af_data/material/*.csv pipeline/data/
+          cp $AF/af_data/material/*.json pipeline/data/
+          cp $AF/af_data/refresh_state.json pipeline/data/ 2>/dev/null || true
+
+      - name: 提交并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "本次没有变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "自动刷新 $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
+          git push
