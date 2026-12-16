@@ -50,6 +50,8 @@ iap_organic = 0.0
 iap_fb_total = 0.0
 adrev_by_day = collections.defaultdict(float)
 adrev_by_instday = collections.defaultdict(float)
+d0_iap = collections.defaultdict(float)      # 安装当天(D0)充值
+d0_adrev = collections.defaultdict(float)    # 安装当天(D0)广告回收
 iap_by_day = collections.defaultdict(float)
 
 seen_install = set()
@@ -76,6 +78,8 @@ for r in rows:
         else: iap_organic += v
         if INST_FROM <= it <= INST_TO and ms == 'Facebook Ads':
             iap[(k, bh)] += v
+            if et == it:                     # D0 = 安装当天
+                d0_iap[(k, bh)] += v
     elif ev == 'af_ad_impression':
         try:
             j = json.loads(r['Event Value'] or '{}')
@@ -87,6 +91,8 @@ for r in rows:
             adrev[(k, bh)] += v
             adrev_by_instday[it] += v
             imp_n[(k, bh)] += 1
+            if et == it:
+                d0_adrev[(k, bh)] += v
 
 # ---------- 2. AF 群组口径（MCP 报表：安装 + cohort 充值） ----------
 # 取 12-07~12-15 全量减去 12-13~12-15 的部分，得到「安装日 12-07~12-12」的群组充值
@@ -167,6 +173,8 @@ for k in allkeys:
         af_inst=round(mcp_inst.get(k, 0)),
         iap=round(mcp_iap.get(k, 0.0), 2),
         iap_raw=round(iap.get(k, 0.0), 2),
+        d0_iap_raw=round(d0_iap.get(k, 0.0), 2),
+        d0_adrev=round(d0_adrev.get(k, 0.0), 2),
         inst_raw=inst.get(k, 0),
         adrev=round(adrev.get(k, 0.0), 2),
         imp_ad=imp_n.get(k, 0),
@@ -175,6 +183,8 @@ for k in allkeys:
 
 for d in merged:
     d['total_rev'] = round(d['iap'] + d['adrev'], 2)
+    _sc = (d['iap'] / d['iap_raw']) if d.get('iap_raw') else 1.0
+    d['d0_rev'] = round((d.get('d0_iap_raw') or 0) * _sc + (d.get('d0_adrev') or 0), 2)
     d['cpi'] = round(d['spend'] / d['fb_inst'], 2) if d['fb_inst'] else None
     d['roi'] = round(d['total_rev'] / d['spend'], 3) if d['spend'] else None
     d['iap_per_inst'] = round(d['iap'] / d['af_inst'], 2) if d['af_inst'] else None

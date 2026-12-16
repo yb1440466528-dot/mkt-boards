@@ -470,7 +470,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
     <thead><tr>
       <th class="l">素材</th><th class="l">类型</th><th class="l">行为</th>
       <th>花费</th><th title="Meta 报告的安装数">Meta</th><th title="AF 归因安装数">AF</th><th>CPI</th>
-      <th>充值</th><th>广告回收</th><th>总收入</th><th>ROI</th><th>CPM</th><th>CTR</th><th>LTV</th>
+      <th>充值</th><th>广告回收</th><th>总收入</th><th>ROI</th><th>CPM</th><th>CTR</th><th title="LTV = 累计收入 ÷ 第一天(D0)收入">LTV</th>
     </tr></thead>
     <tbody></tbody><tfoot></tfoot>
   </table></div>
@@ -789,7 +789,7 @@ function render(){
     <td><b>${usd(r.total_rev,2)}</b></td>
     <td class="${roiCls(r.roi||0)}">${r.roi?roiPct(r.roi):'—'}</td>
     <td>${r.cpm?usd(r.cpm,2):'—'}</td><td>${r.ctr?r.ctr.toFixed(2)+'%':'—'}</td>
-    <td>${r.af_inst?usd(r.total_rev/r.af_inst,2):'—'}</td></tr>`).join('');
+    <td>${r.d0_rev?(r.total_rev/r.d0_rev).toFixed(2):'—'}</td></tr>`).join('');
   const t=k=>l.reduce((s,r)=>s+(r[k]||0),0);
   const org=rows.find(r=>!r.name);
   const orgRev=org?org.total_rev:0;
@@ -812,7 +812,7 @@ document.getElementById('fb').onchange=e=>{FB=e.target.value;render();};
 document.getElementById('ord').onchange=e=>{const v=e.target.value;S={k:v,d:v==='cpi'?1:-1};render();};
 document.getElementById('csv').onclick=()=>{
   const head=['素材','类型','行为','花费','安装Meta','安装AF','CPI','充值','广告回收','总收入','ROI','CPM','CTR','LTV'];
-  const lines=[head.join(',')].concat(rows.map(r=>[`"${r.name}"`,r.kind,r.behavior,r.spend,r.fb_inst,r.af_inst,r.cpi??'',r.iap,r.adrev,r.total_rev,r.roi??'',r.cpm??'',r.ctr??'',(r.af_inst?(r.total_rev/r.af_inst).toFixed(2):'')].join(',')));
+  const lines=[head.join(',')].concat(rows.map(r=>[`"${r.name}"`,r.kind,r.behavior,r.spend,r.fb_inst,r.af_inst,r.cpi??'',r.iap,r.adrev,r.total_rev,r.roi??'',r.cpm??'',r.ctr??'',(r.d0_rev?(r.total_rev/r.d0_rev).toFixed(2):'')].join(',')));
   const b=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='千倍素材分析_12.7-12.12.csv';a.click();
 };
