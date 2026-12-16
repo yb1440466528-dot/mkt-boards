@@ -37,11 +37,29 @@ def day(s):
 iap_total = 0.0
 iap_beh = collections.defaultdict(float)
 iap_org = 0.0
+def _load_iap(path):
+    d = {}
+    if not os.path.exists(path):
+        return d
+    for r in list(csv.reader(open(path, encoding='utf-8-sig')))[1:]:
+        if len(r) < 4 or not r[0].strip():
+            continue
+        k = ((r[2] or '').strip(), (r[3] or '').strip())
+        d[k] = d.get(k, 0.0) + float(r[1] or 0)
+    return d
+
+
+# 优先用精确窗口文件；没有就「全量 − tail」相减（与主看板同口径）
 _f = os.path.join(MAT, 'af_cohort_window.csv')
-rows = list(csv.reader(open(_f, encoding='utf-8-sig')))[1:]
+if os.path.exists(_f):
+    _pairs = _load_iap(_f)
+else:
+    _all = _load_iap(os.path.join(MAT, 'af_cohort_ad.csv'))
+    _tail = _load_iap(os.path.join(MAT, 'af_cohort_ad_tail.csv'))
+    _pairs = {k: v - _tail.get(k, 0.0) for k, v in _all.items()}
+
+rows = [[None, rev, ad, camp] for (ad, camp), rev in _pairs.items()]
 for r in rows:
-    if len(r) < 4 or not r[0].strip():
-        continue
     ad, camp, rev = (r[2] or '').strip(), (r[3] or '').strip(), float(r[1] or 0)
     iap_total += rev
     if ad in ('', 'None', 'none'):
