@@ -14,7 +14,18 @@ import csv, json, os, glob, collections, datetime
 BASE = os.path.expanduser('~/appsflyer')
 MAT = os.path.join(BASE, 'af_data/material')
 OUT = os.path.join(MAT, 'producer_data.json')
-DATA_TO = datetime.date(2026, 12, 16)      # 数据截止日
+def _latest_raw_to():
+    _c = sorted(glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_2026-12-07_*.csv')),
+                key=os.path.getmtime)
+    if _c:
+        try:
+            return datetime.date.fromisoformat(os.path.basename(_c[-1]).rsplit('_', 1)[-1].replace('.csv', ''))
+        except Exception:
+            pass
+    return datetime.date.today()
+
+
+DATA_TO = _latest_raw_to()                 # 数据截止日：跟最新原始导出走
 INST_FROM, INST_TO = '2026-12-07', DATA_TO.isoformat()   # 安装区间：12.07 ~ 截止日
 MAXD = 9
 

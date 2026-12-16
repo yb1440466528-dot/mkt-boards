@@ -24,6 +24,12 @@ if os.path.exists(_st):
         pass
 amap = json.load(open(A, encoding='utf-8')) if os.path.exists(A) else {}
 
+_meta = D.get('meta', {})
+def _md(x):
+    return (x or '')[5:].replace('-', '.')
+FMT_WIN = f"{_md(_meta.get('inst_from'))}–{_md(_meta.get('inst_to'))}"
+FMT_TO = _md(_meta.get('event_to'))
+
 HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -233,8 +239,12 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,11
 input[type=search]{flex:1;min-width:200px}
 button{cursor:pointer;font-weight:500}
 button:hover{border-color:var(--ink3)}
-.tblwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:18px;background:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px}
+.tblwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:18px;background:#fff;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+#tb{min-width:1030px}
+#tb th,#tb td{padding:9px 6px;white-space:nowrap;font-size:12px}
+#tb td.l{white-space:normal}
+#tb .mname{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap;
   font-variant-numeric:tabular-nums}
 th{background:#fbfbfd;color:var(--ink3);font-weight:500;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
@@ -345,7 +355,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
     <a href="#overview" class="on">概览</a><a href="#types">类型对比</a><a href="#wall">素材墙</a><a href="#rank">排行</a><a href="#detail">明细</a>
   </div>
   <div class="daterange">
-    <span class="fixwin">安装 12.07–12.12</span>
+    <span class="fixwin">安装 __FMT_WIN__</span>
     <span class="sep"></span>
     <span class="dl">数据至</span>
     <input type="date" id="dTo">
@@ -355,7 +365,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 
 <div class="wrap">
   <section class="hero" id="overview">
-    <p class="eyebrow">素材复盘 · 安装 12.07–12.12 · 数据至 12.16</p>
+    <p class="eyebrow">素材复盘 · 安装 __FMT_WIN__ · 数据至 __FMT_TO__</p>
     <h1 class="h1s">总览</h1>
     <div class="warnbar" id="warnbar"></div>
     <div class="score" id="score"></div>
@@ -444,7 +454,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 
 <section class="tight" style="background:var(--bg-alt);padding-bottom:96px" id="detail"><div class="wrap">
   <h2>素材明细</h2>
-  <p class="sub">只列花费 ≥ $50 的素材（自然量不计入）。点缩略图可预览原素材，金额均为 USD。</p>
+  <p class="sub">只列花费 ≥ $10 的素材（自然量不计入）。点缩略图可预览原素材，金额均为 USD。</p>
   <div class="tools">
     <input type="search" id="q" placeholder="搜索素材名…">
     <select id="fk"><option value="">全部类型</option><option value="视频">视频</option><option value="图片">图片</option></select>
@@ -459,8 +469,8 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
   <div class="tblwrap"><table id="tb">
     <thead><tr>
       <th class="l">素材</th><th class="l">类型</th><th class="l">行为</th>
-      <th>花费</th><th>安装 Meta</th><th>安装 AF</th><th>CPI</th>
-      <th>充值</th><th>广告回收</th><th>总收入</th><th>ROI</th><th>CPM</th><th>CTR</th>
+      <th>花费</th><th title="Meta 报告的安装数">Meta</th><th title="AF 归因安装数">AF</th><th>CPI</th>
+      <th>充值</th><th>广告回收</th><th>总收入</th><th>ROI</th><th>CPM</th><th>CTR</th><th>LTV</th>
     </tr></thead>
     <tbody></tbody><tfoot></tfoot>
   </table></div>
@@ -472,7 +482,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 <div class="rm" id="rm">
   <div class="rm-box">
     <h3>刷新数据</h3>
-    <p>安装窗口固定 <b>12.07–12.12</b>（与素材表一致）。在导航栏选「数据至」，AF 的群组报表和原始数据都会拉到那一天，再重算看板。每次刷新消耗 AF 报告额度，已按额度上限约 38% 设了每日次数保护。</p>
+    <p>安装窗口 <b>12.07–__FMT_TO__</b>（跟着数据截止日走，每天自动延长）。在导航栏选「数据至」，AF 的群组报表和原始数据都会拉到那一天，再重算看板。每次刷新消耗 AF 报告额度，已按额度上限约 38% 设了每日次数保护。</p>
     <div class="rm-q" id="rmQ"></div>
     <div class="rm-status" id="rmStatus"></div>
     <div class="rm-log" id="rmLog"></div>
@@ -764,7 +774,7 @@ function cellThumb(r){
   return `<div class="thumb-wrap"><img class="thumb" src="${a.thumb}${AV}" alt=""
     data-name="${esc(r.name)}" onerror="this.style.visibility='hidden'">${r.kind==='视频'?'<span class="mini-play">▶</span>':''}</div>`;
 }
-const MIN_SPEND=50;   // 素材明细：花费低于 50 不展示（自然量行保留）
+const MIN_SPEND=10;   // 素材明细：花费低于 10 不展示（自然量行保留）
 function render(){
   let l=rows.filter(r=>r.spend>=MIN_SPEND)
     .filter(r=>(!Q||r.name.toLowerCase().includes(Q.toLowerCase()))&&(!FK||r.kind===FK)&&(!FB||r.behavior===FB));
@@ -778,7 +788,8 @@ function render(){
     <td>${usd(r.iap,2)}</td><td>${usd(r.adrev,2)}</td>
     <td><b>${usd(r.total_rev,2)}</b></td>
     <td class="${roiCls(r.roi||0)}">${r.roi?roiPct(r.roi):'—'}</td>
-    <td>${r.cpm?usd(r.cpm,2):'—'}</td><td>${r.ctr?r.ctr.toFixed(2)+'%':'—'}</td></tr>`).join('');
+    <td>${r.cpm?usd(r.cpm,2):'—'}</td><td>${r.ctr?r.ctr.toFixed(2)+'%':'—'}</td>
+    <td>${r.af_inst?usd(r.total_rev/r.af_inst,2):'—'}</td></tr>`).join('');
   const t=k=>l.reduce((s,r)=>s+(r[k]||0),0);
   const org=rows.find(r=>!r.name);
   const orgRev=org?org.total_rev:0;
@@ -800,8 +811,8 @@ document.getElementById('fk').onchange=e=>{FK=e.target.value;render();};
 document.getElementById('fb').onchange=e=>{FB=e.target.value;render();};
 document.getElementById('ord').onchange=e=>{const v=e.target.value;S={k:v,d:v==='cpi'?1:-1};render();};
 document.getElementById('csv').onclick=()=>{
-  const head=['素材','类型','行为','花费','安装Meta','安装AF','CPI','充值','广告回收','总收入','ROI','CPM','CTR'];
-  const lines=[head.join(',')].concat(rows.map(r=>[`"${r.name}"`,r.kind,r.behavior,r.spend,r.fb_inst,r.af_inst,r.cpi??'',r.iap,r.adrev,r.total_rev,r.roi??'',r.cpm??'',r.ctr??''].join(',')));
+  const head=['素材','类型','行为','花费','安装Meta','安装AF','CPI','充值','广告回收','总收入','ROI','CPM','CTR','LTV'];
+  const lines=[head.join(',')].concat(rows.map(r=>[`"${r.name}"`,r.kind,r.behavior,r.spend,r.fb_inst,r.af_inst,r.cpi??'',r.iap,r.adrev,r.total_rev,r.roi??'',r.cpm??'',r.ctr??'',(r.af_inst?(r.total_rev/r.af_inst).toFixed(2):'')].join(',')));
   const b=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='千倍素材分析_12.7-12.12.csv';a.click();
 };
@@ -1297,6 +1308,7 @@ _m8 = f"{_mult[8]:.2f}" if len(_mult) > 8 else '—'
 html = (HTML.replace('__DATA__', json.dumps(D, ensure_ascii=False))
             .replace('__TREND__', json.dumps(TREND, ensure_ascii=False))
             .replace('__COHORT10__', json.dumps(TREND10, ensure_ascii=False))
+            .replace('__FMT_WIN__', FMT_WIN).replace('__FMT_TO__', FMT_TO)
             .replace('__CAL_A__', _calA).replace('__CAL_B__', _calB)
             .replace('__MULT_D1__', _m1).replace('__MULT_D2__', _m2).replace('__MULT_D8__', _m8).replace('__MAXD__', str(TREND10.get('meta',{}).get('max_d', 8)))
             .replace('__AMAP__', json.dumps(amap, ensure_ascii=False))

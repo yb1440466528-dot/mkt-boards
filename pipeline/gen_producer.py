@@ -72,7 +72,7 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
 <header>
   <div class="brand">千倍返還 · 弟子冒險我變強 ｜ com.prismacloud.momo.tc</div>
   <h1>海外测试复盘</h1>
-  <div class="sub">港澳台 · Facebook Ads · 安装 12.07–12.12 · 数据截至 12.16 · 花费 ${T['spend']:,.0f}</div>
+  <div class="sub">港澳台 · Facebook Ads · 安装 {D['meta']['inst_from'][5:].replace('-','.')}–{D['meta']['inst_to'][5:].replace('-','.')} · 数据截至 {D['meta']['data_to'][5:].replace('-','.')} · 花费 ${T['spend']:,.0f}</div>
 </header>
 
 <section>
