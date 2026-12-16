@@ -382,7 +382,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
   <div class="t10box"><svg id="tc10" viewBox="0 0 1040 460" preserveAspectRatio="none"></svg></div>
   <div class="t10tip" id="t10tip"></div>
   <h3 class="t10title" style="margin-top:34px">按首日 ROI 推测的曲线</h3>
-  <p class="t10sub">只用 D0（安装当天）的 ROI 推测整条曲线：先按本批素材做线性标定 <b>D8 ROI ≈ __CAL_A__ × D0 + __CAL_B__</b>，再套组合的成熟度形状（D1 ×__MULT_D1__、D2 ×__MULT_D2__…D8 ×__MULT_D8__）展开。图中只画推测曲线；右侧标签给出「推测 D8 / 实际 D8」，平均偏差约 6 个百分点。</p>
+  <p class="t10sub">只用 D0（安装当天）的 ROI 推测整条曲线：先按本批素材做线性标定 <b>D__MAXD__ ROI ≈ __CAL_A__ × D0 + __CAL_B__</b>，再套组合的成熟度形状（D1 ×__MULT_D1__、D2 ×__MULT_D2__…D__MAXD__ ×__MULT_D8__）展开。图中只画推测曲线；右侧标签给出「推测 D__MAXD__ / 实际 D__MAXD__」，平均偏差约 6 个百分点。</p>
   <div class="t10box"><svg id="tc10b" viewBox="0 0 1040 420" preserveAspectRatio="none"></svg></div>
 </div></section>
 
@@ -510,17 +510,21 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 (function(){
   const spend=T.spend||1, r=T.roi, ok=r>=1;
   const gap=Math.max(spend-T.total,0);
+  const paidInst=rows.filter(x=>x.name&&x.spend>0).reduce((a,b)=>a+(b.af_inst||0),0)||T.af_inst;
+  const organicInst=Math.max(0,(T.af_inst||0)-paidInst);
+  const iapPaid=rows.filter(x=>x.name&&x.spend>0).reduce((a,b)=>a+(b.iap||0),0);
+  const iapOrg=Math.max(0,(T.iap||0)-iapPaid);
   document.getElementById('score').innerHTML=`
     <div class="cards4">
       <div class="card4">
         <div class="lab"><i class="ph"></i>花费（USD）</div>
         <div class="val">${usd(spend)}</div>
-        <div class="sub">安装 ${int(T.af_inst)} · CPI ${usd(spend/T.af_inst,2)}</div>
+        <div class="sub">付费安装 ${int(paidInst)} · CPI $${(spend/paidInst).toFixed(2)}${organicInst>0?'（另有自然量 '+int(organicInst)+'）':''}</div>
       </div>
       <div class="card4">
         <div class="lab"><i style="background:#0071e3"></i>充值回收</div>
         <div class="val">${usd(T.iap)}</div>
-        <div class="sub">占总回收 ${(T.iap/T.total*100).toFixed(0)}%</div>
+        <div class="sub">占总回收 ${(T.iap/T.total*100).toFixed(0)}%${iapOrg>0.5?'（素材 '+usd(iapPaid)+' · 自然 '+usd(iapOrg)+'）':''}</div>
       </div>
       <div class="card4">
         <div class="lab"><i style="background:#34c759"></i>广告回收</div>
@@ -529,7 +533,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
       </div>
       <div class="card4">
         <div class="lab"><i class="ph"></i>ROI（收入/花费）</div>
-        <div class="val ${r>=1?'ok':(r>=0.5?'mid':'warn')}">${(r*100).toFixed(0)}%</div>
+        <div class="val ${r>=1?'ok':(r>=0.5?'mid':'warn')}">${(Math.floor(r*1000)/10).toFixed(1).replace('.0','')}%</div>
         <div class="sub">${ok?'已回本 +'+usd(T.total-spend):'未回收 '+usd(gap)}</div>
       </div>
     </div>`;
@@ -809,7 +813,7 @@ tbody.addEventListener('click',e=>{
 render();
 
 document.getElementById('foot').innerHTML=`
-<b>口径</b>　花费 / 安装(Meta) 取自素材表（Meta 导出，12.7–12.12）；安装(AF) 与充值取 <b>AF 群组报表</b>（Revenue D0–D8 cumulative，安装日 ${fmtMD(M.inst_from)}–${fmtMD(M.inst_to)}，观察至 ${fmtMD(M.event_to)}）；
+<b>口径</b>　花费 / 安装(Meta) 取自素材表（Meta 导出，12.7–12.12）；安装(AF) 与充值取 <b>AF 群组报表</b>（Revenue D0–D9 cumulative，安装日 ${fmtMD(M.inst_from)}–${fmtMD(M.inst_to)}，观察至 ${fmtMD(M.event_to)}）；
 广告回收取 AF 原始数据 <code>af_ad_impression</code> 的 Event Value → <code>eventRevenue</code>。总收入 = 充值 + 广告回收，ROI = 总收入 / 花费。<br>
 <b>对照</b>　同窗口若用原始数据 <code>af_purchase</code> 汇总，充值只有 ${usd(T.iap_raw,2)}（安装 ${int(T.inst_raw)}），比群组口径少 ${usd(T.iap-T.iap_raw,2)} —— 所以充值一律以群组报表为准。<br>
 <b>注意</b>　花费只到 ${fmtMD(M.inst_to)}（素材表覆盖范围），之后没有花费数据；充值/广告回收会随观察日继续增长。低花费素材的 ROI 会被单个大额付费用户放大，别当稳定结论。
@@ -1294,7 +1298,7 @@ html = (HTML.replace('__DATA__', json.dumps(D, ensure_ascii=False))
             .replace('__TREND__', json.dumps(TREND, ensure_ascii=False))
             .replace('__COHORT10__', json.dumps(TREND10, ensure_ascii=False))
             .replace('__CAL_A__', _calA).replace('__CAL_B__', _calB)
-            .replace('__MULT_D1__', _m1).replace('__MULT_D2__', _m2).replace('__MULT_D8__', _m8)
+            .replace('__MULT_D1__', _m1).replace('__MULT_D2__', _m2).replace('__MULT_D8__', _m8).replace('__MAXD__', str(TREND10.get('meta',{}).get('max_d', 8)))
             .replace('__AMAP__', json.dumps(amap, ensure_ascii=False))
             .replace('__QUOTA__', json.dumps(Q, ensure_ascii=False))
             .replace('__AV__', ASSET_VER))

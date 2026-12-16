@@ -5,7 +5,7 @@
   spend    = 素材表（Meta）
   收入总额 = material_analysis.json 的 iap(群组报表充值) + adrev(原始广告收入)  ← 与排行榜一致
   日形态   = 原始事件（af_purchase / af_ad_impression）按 Dn 的分布
-  D8 值    = 直接用收入总额（保证趋势图终点 = 排行榜 ROI）
+  Dmax 值  = 直接用收入总额（保证趋势图终点 = 排行榜 ROI）
   预测     = 最近 3 个完整日日均增量 × 0.7，线性外推到 D15
 """
 import csv, json, os, collections, datetime, argparse
@@ -98,7 +98,7 @@ def forecast_roi(daily, spend, maxd, fc_to):
     for d in days_idx:
         cum += daily.get(d, 0.0)
         cum_by.append(cum)
-    end = max(maxd - 1, 0)          # 末日 D8 只有部分 cohort，跳过
+    end = max(maxd - 1, 0)          # 末日只有部分 cohort，跳过
     start = max(end - 2, 0)
     span = max(end - start, 1)
     step = max((cum_by[end] - cum_by[start]) / span, 0.0) * 0.7
@@ -158,7 +158,7 @@ port_full = [p['roi'] for p in port] + list(port_fc)          # D0..D15
 base0 = port_full[0] if port_full[0] else 1
 mult = [r / base0 for r in port_full]
 
-# 用本批素材做线性标定：D8_roi = A * D0_roi + B（比固定倍数准得多）
+# 用本批素材做线性标定：Dmax_roi = A * D0_roi + B（比固定倍数准得多）
 _ok = [m for m in mats if m['roi_now'] <= 1.25]
 xs = [m['series'][0]['roi'] for m in _ok]
 ys = [m['roi_now'] for m in _ok]
@@ -167,12 +167,12 @@ _mx, _my = sum(xs) / _n, sum(ys) / _n
 _den = sum((x - _mx) ** 2 for x in xs)
 A = (sum((x - _mx) * (y - _my) for x, y in zip(xs, ys)) / _den) if _den else 0
 B = _my - A * _mx
-ratio = [k / mult[MAXD] for k in mult]        # 曲线形状（以 D8 归一）
+ratio = [k / mult[MAXD] for k in mult]        # 曲线形状（以 Dmax 归一）
 
 for m in mats:
     d0 = m['series'][0]['roi']
     m['roi_d0'] = round(d0, 4)
-    final = max(A * d0 + B, d0)               # 标定出的 D8 ROI，且不低于首日
+    final = max(A * d0 + B, d0)               # 标定出的 Dmax ROI，且不低于首日
     curve, prev = [], 0.0
     for i, k in enumerate(ratio):
         v = final * k
@@ -191,7 +191,7 @@ out = {
         'tot_spend': round(tot_spend, 2),
         'mult': [round(k, 4) for k in mult],
         'calib': {'A': round(A, 4), 'B': round(B, 4)},
-        'note': '收入总额取自排行榜口径（群组报表充值 + 原始广告收入），逐日形态取自原始事件按 Dn 分布；D8 = 排行榜 ROI。',
+        'note': '收入总额取自排行榜口径（群组报表充值 + 原始广告收入），逐日形态取自原始事件按 Dn 分布；Dmax = 排行榜 ROI。',
     },
     'portfolio': port, 'portfolio_fc': port_fc,
     'materials': sorted(mats, key=lambda x: -x['spend']),
@@ -202,7 +202,7 @@ print(f'花费 ${tot_spend:,.0f}')
 print('D    累计收入      ROI')
 for p in port:
     print(f'D{p["d"]}  {p["rev"]:10,.2f}   {p["roi"]*100:5.1f}%')
-print('预测 D9–D15:', [f'{v*100:.0f}%' for v in port_fc])
+print(f'预测 D{MAXD+1}–D{FC_TO}:', [f'{v*100:.0f}%' for v in port_fc])
 print('\n一致性检查（趋势 D8 vs 排行榜）：')
 for m in out['materials'][:10]:
     b = agg[norm(m['name'])]

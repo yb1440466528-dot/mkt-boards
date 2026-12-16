@@ -119,7 +119,8 @@ mcp_iap = {k: v[1] for k, v in mcp.items()}
 day_iap, day_inst = {}, {}
 for r in csv.DictReader(open(os.path.join(MAT, 'af_cohort_day.csv'), encoding='utf-8-sig')):
     d = r['Date']
-    day_iap[d] = float(r.get('Revenue days 8 cumulative appsflyer') or 0)
+    _rk = [c for c in r.keys() if c.startswith('Revenue')]
+    day_iap[d] = float(r.get(_rk[0]) or 0) if _rk else 0
     day_inst[d] = float(r.get('Installs appsflyer') or 0)
 print('AF 群组口径: 安装 %.0f  充值 %.2f  (剔除 12.13-15 tail: 安装 %.0f 充值 %.2f)'
       % (sum(mcp_inst.values()), sum(mcp_iap.values()),
@@ -244,7 +245,7 @@ bundle = dict(
               spend_window=SPEND_WINDOW, spend_match=SPEND_MATCH,
               cohort_window=f'{INST_FROM}~{INST_TO}', inst_from=INST_FROM, inst_to=INST_TO,
               event_to=EVENT_TO, pulled='2026-12-15', currency='USD',
-              source='花费/安装(Meta)=素材表；安装(AF)与充值=AF 群组报表（MCP 聚合，cohort D0–D8，安装日 12.7–12.12）；广告回收=AF 原始数据 af_ad_impression eventRevenue',
+              source='花费/安装(Meta)=素材表；安装(AF)与充值=AF 群组报表（MCP 聚合，cohort D0–D9，安装日 12.7–12.12）；广告回收=AF 原始数据 af_ad_impression eventRevenue',
               raw_rows=len(rows), impressions=sum(imp_n.values())),
     rows=merged,
     daily=[dict(date=d, iap=round(day_iap.get(d, 0), 2), adrev=round(adrev_by_instday.get(d, 0), 2),
