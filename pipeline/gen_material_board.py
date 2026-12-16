@@ -740,11 +740,13 @@ function fileUrl(p){return 'file:///'+encodeURI(String(p||'').replace(/\\/g,'/')
 function openLB(r){
   const a=AMAP[r.name]||{};
   if(!a.thumb) return;
-  if(a.kind==='视频'&&a.clip){
+  if(a.kind==='视频'&&(a.web||a.clip)){
+    const vsrc=(a.web||a.clip)+AV;      // 默认播放完整视频
     LBM.innerHTML = `<div class="lb-vwrap">
-      <video src="${a.clip}${AV}" poster="${a.thumb}${AV}" controls autoplay loop muted playsinline></video>
-      <div class="lb-hint">8 秒预览片段 · ${a.web
-        ? `<a href="${a.web}${AV}" target="_blank">打开完整视频 ↗</a>`
+      <video src="${vsrc}" poster="${a.thumb}${AV}" controls autoplay playsinline
+             ${a.web?'':'loop muted'}></video>
+      <div class="lb-hint">完整视频 · ${a.web
+        ? `<a href="${a.web}${AV}" target="_blank">新窗口打开 ↗</a>`
         : `<a href="${fileUrl(a.source)}" target="_blank">打开原始视频（本机路径）↗</a>`}</div></div>`;
   } else {
     LBM.innerHTML = a.full?`<img src="${a.full}${AV}" alt="">`:'';
