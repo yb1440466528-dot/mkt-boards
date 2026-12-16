@@ -81,6 +81,43 @@ a{color:var(--blue);text-decoration:none}
 .t10tip .tt-wrap{position:relative}
 .t10box{position:relative}
 .t10note{font-size:12px;color:var(--ink3);margin:8px 2px 0;line-height:1.7}
+
+.score{margin:8px 0 10px}
+.score-top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.score .big-n{font-size:clamp(56px,8vw,84px);line-height:.95;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.score .big-n.ok{color:#1d9d5a}
+.score .big-l{font-size:13px;color:var(--ink2);margin-top:8px;letter-spacing:.02em}
+.score .side{text-align:right;padding-bottom:6px}
+.score .gap{font-size:19px;font-weight:600;letter-spacing:-.01em;color:#d0342c}
+.score .gap.ok{color:#1d9d5a}
+.score .gap-sub{font-size:12.5px;color:var(--ink3);margin-top:6px;font-variant-numeric:tabular-nums}
+.bar{position:relative;display:flex;height:16px;border-radius:99px;background:#ececf0;overflow:hidden}
+.bar i{display:block;height:100%}
+.bar .s1{background:linear-gradient(90deg,#0a84ff,#0071e3)}
+.bar .s2{background:linear-gradient(90deg,#34c759,#1d9d5a)}
+.bar .mark{position:absolute;right:0;top:0;bottom:0;width:2px;background:#fff;opacity:.9}
+.barleg{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:12px;font-variant-numeric:tabular-nums}
+.barleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;vertical-align:1px}
+.barleg .muted{color:var(--ink3)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;margin-top:30px;
+ border-top:1px solid var(--line)}
+.kpis>div{padding:18px 22px 0 0;border-right:1px solid var(--line)}
+.kpis>div:last-child{border-right:none}
+.kpis b{display:block;font-size:22px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpis span{display:block;font-size:12px;color:var(--ink2);margin-top:5px}
+
+.h1s{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 24px;font-weight:700}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card4{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card4 .lab{font-size:12.5px;color:var(--ink2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card4 .lab i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.card4 .lab i.ph{background:transparent}
+.card4 .val{font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.card4 .val.ok{color:#1d9d5a}
+.card4 .val.warn{color:#d0342c}
+.card4 .val.mid{color:#c77700}
+.card4 .sub{font-size:12px;color:var(--ink3);margin-top:8px;font-variant-numeric:tabular-nums}
 .staticsnap{font-size:11.5px;color:var(--ink3);border:1px dashed var(--line);border-radius:980px;padding:4px 12px;white-space:nowrap}
 /* 刷新弹窗 */
 .rm{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(6px)}
@@ -318,18 +355,10 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 
 <div class="wrap">
   <section class="hero" id="overview">
-    <p class="eyebrow">AppsFlyer · Creative Review</p>
-    <h1>这套素材，<br><em>到底赚不赚。</em></h1>
-    <p class="lede">__NS__ 条素材，花费 __SPEND__，回收&nbsp;__TOTAL__。充值取自 AF 群组报表，广告回收取自原始数据导出。</p>
-    <div class="verdict" id="verdict"></div>
+    <p class="eyebrow">素材复盘 · 安装 12.07–12.12 · 数据至 12.16</p>
+    <h1 class="h1s">总览</h1>
     <div class="warnbar" id="warnbar"></div>
-    <div class="heronums" id="hero">
-      <div><div class="n">$7,458</div><div class="l">总花费</div></div>
-      <div><div class="n">$6,623</div><div class="l">总收入</div></div>
-      <div><div class="n hl">ROI 89%</div><div class="l">整体 ROI</div></div>
-      <div><div class="n">2,376</div><div class="l">AF 归因安装</div></div>
-      <div><div class="n">$3.14</div><div class="l">平均 CPI</div></div>
-    </div>
+    <div class="score" id="score"></div>
   </section>
 </div>
 
@@ -477,22 +506,34 @@ const roiPct=v=>'ROI '+Math.round((v||0)*100)+'%';
 const fmtMD=v=>String(v||'').slice(5).replace('-','.');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// hero 数字（跟随数据）
-document.getElementById('hero').innerHTML = [
- [usd(T.spend),'总花费',''],
- [usd(T.total),'总收入',''],
- [roiPct(T.roi),'整体 ROI · '+(T.roi>=1?'已回本':'未回本'), T.roi>=1?'hl':'warn'],
- [int(T.af_inst),'AF 归因安装','sec'],
- [usd(T.spend/T.af_inst,2),'平均 CPI','sec']
-].map(k=>`<div class="${k[2]}"><div class="n">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('');
-const gap=Math.abs(T.spend-T.total);
-const vd=document.getElementById('verdict');
-vd.className='verdict'+(T.roi>=1?' ok':'');
-const r=T.roi;
-vd.innerHTML=`<div class="v1"><span class="dotr"></span>${r>=1?'已经回本，多赚':'尚未回本，还差'} <b>$${gap.toFixed(0)}</b></div>
-  <div class="v2">已回收 ${usd(T.total)} ＝ 充值 ${usd(T.iap)} + 广告回收 ${usd(T.adrev)}</div>
-  <div class="v3"><span class="track"><i class="fill" style="width:${Math.min(r,1)*100}%"></i></span>
-    <span class="pc">花费回收 ${(r*100).toFixed(0)}%</span></div>`;
+// 首屏四张卡：花费 / 充值回收 / 广告回收 / ROI
+(function(){
+  const spend=T.spend||1, r=T.roi, ok=r>=1;
+  const gap=Math.max(spend-T.total,0);
+  document.getElementById('score').innerHTML=`
+    <div class="cards4">
+      <div class="card4">
+        <div class="lab"><i class="ph"></i>花费（USD）</div>
+        <div class="val">${usd(spend)}</div>
+        <div class="sub">安装 ${int(T.af_inst)} · CPI ${usd(spend/T.af_inst,2)}</div>
+      </div>
+      <div class="card4">
+        <div class="lab"><i style="background:#0071e3"></i>充值回收</div>
+        <div class="val">${usd(T.iap)}</div>
+        <div class="sub">占总回收 ${(T.iap/T.total*100).toFixed(0)}%</div>
+      </div>
+      <div class="card4">
+        <div class="lab"><i style="background:#34c759"></i>广告回收</div>
+        <div class="val">${usd(T.adrev)}</div>
+        <div class="sub">占总回收 ${(T.adrev/T.total*100).toFixed(0)}%</div>
+      </div>
+      <div class="card4">
+        <div class="lab"><i class="ph"></i>ROI（收入/花费）</div>
+        <div class="val ${r>=1?'ok':(r>=0.5?'mid':'warn')}">${(r*100).toFixed(0)}%</div>
+        <div class="sub">${ok?'已回本 +'+usd(T.total-spend):'未回收 '+usd(gap)}</div>
+      </div>
+    </div>`;
+})();
 
 // ---------- 共用 ----------
 const byKind = D.by_kind, byBh = D.by_behavior;
