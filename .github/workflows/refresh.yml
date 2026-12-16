@@ -38,6 +38,7 @@ jobs:
           cp pipeline/data/* $AF/af_data/material/
           cp -r assets $AF/dashboard/assets
           cp site_src/index.html $AF/site_src/
+          cp pipeline/producer_hover.js $AF/dashboard/
           cp *.html $AF/site/ || true
 
       - name: 安装 staticrypt
@@ -54,6 +55,8 @@ jobs:
         run: |
           cd $HOME/appsflyer
           python refresh_data.py --to "$(date +%F)"
+          python build_producer.py
+          python gen_producer.py
           python build_site.py
 
       - name: 回写产物到仓库

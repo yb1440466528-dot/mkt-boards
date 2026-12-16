@@ -1,0 +1,220 @@
+# -*- coding: utf-8 -*-
+"""用 AF 数据重建制作人复盘页的数据（不依赖 Excel），供本地和 GitHub Actions 共用。
+
+输入：
+  af_data/material/producer_consts.json      花费 / 付费设备（固定快照，来自 Meta 素材表与日报）
+  af_data/material/af_cohort_window.csv      AF 群组报表：安装 12.07–12.12，Revenue D0–D9
+  af_data/material/af_inst_by_source_date.csv AF 安装：媒体来源 × 日期
+  af_data/raw/<最新>.csv                      AF 原始事件（逐日形态、广告回收、购买用户）
+输出：
+  af_data/material/producer_data.json
+"""
+import csv, json, os, glob, collections, datetime
+
+BASE = os.path.expanduser('~/appsflyer')
+MAT = os.path.join(BASE, 'af_data/material')
+OUT = os.path.join(MAT, 'producer_data.json')
+DATA_TO = datetime.date(2026, 12, 16)
+INST_FROM, INST_TO = '2026-12-07', '2026-12-12'
+MAXD = 9
+
+consts = json.load(open(os.path.join(MAT, 'producer_consts.json'), encoding='utf-8'))
+spend_by_day = consts['spend_by_day']
+payers_by_day = consts['payers_by_day']
+behavior_spend = consts['behavior_spend']
+behavior_iap_const = consts['behavior_iap']
+
+dates = sorted(spend_by_day)
+spend = sum(spend_by_day.values())
+payers = sum(payers_by_day.values())
+
+
+def day(s):
+    return datetime.date.fromisoformat(s[:10])
+
+
+# ---------- 1. 群组报表：充值（按 Campaign 拆） ----------
+iap_total = 0.0
+iap_beh = collections.defaultdict(float)
+iap_org = 0.0
+_f = os.path.join(MAT, 'af_cohort_window.csv')
+rows = list(csv.reader(open(_f, encoding='utf-8-sig')))[1:]
+for r in rows:
+    if len(r) < 4 or not r[0].strip():
+        continue
+    ad, camp, rev = (r[2] or '').strip(), (r[3] or '').strip(), float(r[1] or 0)
+    iap_total += rev
+    if ad in ('', 'None', 'none'):
+        iap_org += rev
+    else:
+        c = camp.lower()
+        iap_beh['purchase' if 'purchase' in c else ('install' if 'install' in c else 'other')] += rev
+
+# ---------- 2. 安装：媒体来源 × 日期 ----------
+inst_paid_by_day = {}
+_f = os.path.join(MAT, 'af_inst_by_source_date.csv')
+if os.path.exists(_f):
+    for r in csv.DictReader(open(_f, encoding='utf-8-sig')):
+        if (r.get('Media source') or '').strip() != 'Facebook Ads':
+            continue
+        d = (r.get('Date') or '')[:10]
+        inst_paid_by_day[d] = inst_paid_by_day.get(d, 0) + int(float(r.get('Installs appsflyer') or 0))
+inst_paid = sum(inst_paid_by_day.values())
+
+# ---------- 3. 原始事件：逐日形态 + 广告回收 ----------
+cands = sorted(glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_2026-12-07_*.csv')),
+               key=os.path.getmtime)
+RAW = cands[-1]
+
+pur = collections.defaultdict(float)      # (date, dn)
+adv = collections.defaultdict(float)
+pur_b = collections.defaultdict(float)    # (beh, date, dn)
+adv_b = collections.defaultdict(float)
+adv_beh_raw = collections.defaultdict(float)
+pur_beh_raw = collections.defaultdict(float)
+pur_all = 0.0
+
+for r in csv.DictReader(open(RAW, encoding='utf-8-sig', newline='')):
+    it = (r.get('Install Time') or '')[:10]
+    if not (INST_FROM <= it <= INST_TO):
+        continue
+    try:
+        n = (day(r.get('Event Time')) - day(it)).days
+    except Exception:
+        continue
+    if n < 0 or n > MAXD:
+        continue
+    c = (r.get('Campaign') or '').lower()
+    bh = 'purchase' if 'purchase' in c else ('install' if 'install' in c else 'other')
+    ev = r.get('Event Name')
+    if ev == 'af_purchase':
+        v = (r.get('Event Revenue USD') or '').strip()
+        if not v:
+            continue
+        val = float(v)
+        pur[(it, n)] += val
+        pur_b[(bh, it, n)] += val
+        pur_beh_raw[bh] += val
+        pur_all += val
+    elif ev == 'af_ad_impression':
+        if bh == 'other':            # 自然量（无系列名）不计入广告回收
+            continue
+        try:
+            val = float(json.loads(r.get('Event Value') or '{}').get('eventRevenue') or 0)
+        except Exception:
+            continue
+        adv[(it, n)] += val
+        adv_b[(bh, it, n)] += val
+        adv_beh_raw[bh] += val
+
+# 广告回收（FB Ads 口径，剔除自然量）
+adv_fb = sum(v for (bh, d, n), v in adv_b.items())
+adv_beh = {'purchase': adv_beh_raw.get('purchase', 0.0), 'install': adv_beh_raw.get('install', 0.0)}
+adv_total = sum(adv_beh.values())
+
+scale = iap_total / pur_all if pur_all else 1.0
+
+# ---------- 4. 组合曲线 ----------
+curve, cum = [], 0.0
+for n in range(MAXD + 1):
+    r_ = sum(pur.get((d, n), 0.0) for d in dates) * scale + sum(adv.get((d, n), 0.0) for d in dates)
+    cum += r_
+    curve.append({'d': n, 'rev': round(cum, 2), 'roi': round(cum / spend, 4)})
+
+# ---------- 5. 每个安装日 ----------
+cohorts = []
+for d in dates:
+    sp = spend_by_day.get(d) or 0
+    md = min(MAXD, (DATA_TO - day(d)).days)
+    acc, vals = 0.0, []
+    for n in range(md + 1):
+        acc += pur.get((d, n), 0.0) * scale + adv.get((d, n), 0.0)
+        vals.append(round(acc / sp, 4) if sp else 0)
+    cohorts.append({'date': d[5:], 'spend': round(sp, 2), 'max_day': md, 'roi': vals})
+
+# ---------- 6. purchase 计划 ----------
+pur_c = []
+for d in dates:
+    sp = behavior_spend.get('purchase', 0) * (spend_by_day.get(d, 0) / spend) if spend else 0
+    # 用当日花费占比分摊 purchase 计划花费
+    sp = 0.0
+    md = min(MAXD, (DATA_TO - day(d)).days)
+    acc, vals = 0.0, []
+    for n in range(md + 1):
+        acc += pur_b.get(('purchase', d, n), 0.0) * scale + adv_b.get(('purchase', d, n), 0.0)
+        vals.append(acc)
+    pur_c.append({'date': d[5:], 'revs': vals, 'max_day': md})
+
+# purchase 计划的每日花费：按 purchase 计划总收入占比反推不合理，改用日报分摊系数
+pur_spend_by_day = consts.get('purchase_spend_by_day') or {}
+for c, d in zip(pur_c, dates):
+    sp = pur_spend_by_day.get(d, 0) or (spend_by_day.get(d, 0) * (behavior_spend.get('purchase', 0) / spend if spend else 0))
+    c['spend'] = round(sp, 2)
+    c['roi'] = [round(v / sp, 4) if sp else 0 for v in c['revs']]
+    c.pop('revs', None)
+
+# ---------- 7. 两种投放行为曲线 ----------
+beh_curves = {}
+for typ in ('install', 'purchase'):
+    sp = behavior_spend.get(typ) or 0
+    if not sp:
+        continue
+    shape_p = [sum(pur_b.get((typ, d, n), 0.0) for d in dates) for n in range(MAXD + 1)]
+    shape_a = [sum(adv_b.get((typ, d, n), 0.0) for d in dates) for n in range(MAXD + 1)]
+    tp, ta = sum(shape_p), sum(shape_a)
+    kp = (iap_beh.get(typ, 0.0) / tp) if tp else 0
+    ka = (adv_beh.get(typ, 0.0) / ta) if ta else 0
+    acc, arr = 0.0, []
+    for n in range(MAXD + 1):
+        acc += shape_p[n] * kp + shape_a[n] * ka
+        arr.append({'d': n, 'roi': round(acc / sp, 4)})
+    beh_curves[typ] = arr
+
+# ---------- 8. 每日明细 ----------
+cmap = {c['date']: c['roi'][-1] for c in cohorts}
+daily = []
+for d in dates:
+    sp = spend_by_day[d]
+    inst = inst_paid_by_day.get(d, 0)
+    pay = payers_by_day.get(d, 0)
+    r_now = cmap.get(d[5:], 0)
+    daily.append({
+        'date': d, 'spend': sp, 'inst_paid': inst,
+        'cpi_paid': round(sp / inst, 2) if inst else 0,
+        'payers': pay, 'pay_rate_paid': round(pay / inst, 4) if inst else 0,
+        'roi_now': round(r_now, 4), 'd0_roi': round(r_now, 4),
+    })
+
+# ---------- 9. 汇总 ----------
+totals = {
+    'spend': round(spend, 2), 'iap': round(iap_total, 2), 'adrev': round(adv_total, 2),
+    'total': round(iap_total + adv_total, 2),
+    'roi': round((iap_total + adv_total) / spend, 4),
+    'gap': round(spend - iap_total - adv_total, 2),
+    'inst_af_paid': inst_paid, 'payers': payers,
+    'pay_rate': round(payers / inst_paid, 4) if inst_paid else 0,
+    'cpi_paid': round(spend / inst_paid, 2) if inst_paid else 0,
+}
+
+out = {
+    'arpu': round((iap_total + adv_total) / inst_paid, 2) if inst_paid else 0,
+    'arppu': round((iap_total + adv_total) / payers, 2) if payers else 0,
+    'meta': {'data_to': DATA_TO.isoformat(), 'inst_from': INST_FROM, 'inst_to': INST_TO,
+             'region': '港澳台', 'channel': 'FB', 'max_d': MAXD},
+    'totals': totals,
+    'daily': daily,
+    'curveB': curve,
+    'cohorts': cohorts,
+    'purchase_cohorts': [{k: v for k, v in c.items() if k != 'cpi'} for c in pur_c],
+    'behavior_curves': beh_curves,
+    'behavior_spend': behavior_spend,
+    'iap_beh': {k: round(v, 2) for k, v in iap_beh.items()},
+    'adv_beh': {k: round(v, 2) for k, v in adv_beh.items()},
+}
+json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+print('花费 %.2f · 充值 %.2f · 广告 %.2f · ROI %.2f%% · 付费安装 %d'
+      % (spend, iap_total, adv_total, (iap_total + adv_total) / spend * 100, inst_paid))
+print('purchase %.2f%%  install %.2f%%'
+      % (beh_curves['purchase'][-1]['roi'] * 100, beh_curves['install'][-1]['roi'] * 100))
+print('cohort:', [(c['date'], 'D%d' % c['max_day'], round(c['roi'][-1] * 100)) for c in cohorts])
