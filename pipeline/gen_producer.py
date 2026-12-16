@@ -278,8 +278,8 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
   D.daily.forEach(d=>{{
     const tr=document.createElement('tr');
     const d0=cmap[d.date.slice(5)]||0;
-    tr.innerHTML=`<td>${{d.date.slice(5)}}</td><td>$${{d.spend.toLocaleString('en-US',{{minimumFractionDigits:2,maximumFractionDigits:2}})}}</td>
-      <td>${{d.inst_paid}}</td><td>$${{(d.cpi_paid||0).toFixed(2)}}</td>
+    tr.innerHTML=`<td>${{d.date.slice(5)}}</td><td>${{d.spend>0?'$'+d.spend.toLocaleString('en-US',{{minimumFractionDigits:2,maximumFractionDigits:2}}):'$0'}}</td>
+      <td>${{d.inst_paid}}</td><td>${{d.spend>0?'$'+(d.cpi_paid||0).toFixed(2):'—'}}</td>
       <td>${{((d.pay_rate_paid||0)*100).toFixed(1)}}%</td><td>${{d.payers}}</td>
       <td class="${{d0>=1?'ok':(d0>=0.5?'mid':'warn')}}">${{(d0*100).toFixed(1)}}%</td>`;
     tb.appendChild(tr);

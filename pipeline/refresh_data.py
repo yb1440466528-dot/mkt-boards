@@ -17,7 +17,7 @@ BASE = os.path.expanduser('~/appsflyer')
 STATE = os.path.join(BASE, 'af_data/refresh_state.json')
 APP = 'com.prismacloud.momo.tc'
 INST_FROM = '2026-12-07'      # 安装 cohort 起点：跟素材表一致，写死
-INST_TO = '2026-12-12'        # 安装 cohort 终点：写死
+INST_TO = None                # 安装 cohort 终点：跟随数据截止日（下面赋值）
 MAX_PER_DAY = 3
 COST_AGG, COST_RAW = 3, 1
 LIM_AGG, LIM_RAW = 24, 12     # 每 app 每天额度
@@ -79,11 +79,13 @@ def main():
     a, _unknown = ap.parse_known_args()
     dry = a.dry_run
     event_to = a.evto
-    if event_to < INST_TO:
+    global INST_TO
+    INST_TO = event_to          # 安装区间：12.07 ~ 数据截止日
+    if event_to < INST_FROM:
         sys.exit(f'数据截止日不能早于安装窗口结束日 {INST_TO}')
     if event_to > today():
         sys.exit('数据截止日不能晚于今天')
-    tail_from = '2026-12-13'
+    tail_from = (datetime.date.fromisoformat(INST_TO) + datetime.timedelta(days=1)).isoformat()
     tail_to = event_to
     s = load_state()
     used = s['used']
@@ -116,6 +118,9 @@ def main():
         ([py, 'merge_material.py', '--from', INST_FROM, '--to', INST_TO,
           '--event-to', event_to, '--raw-file', raw_file], '合并计算'),
     ]
+    if tail_from > tail_to:      # 安装窗口已经到数据截止日 → 没有尾段要剔除
+        steps[1] = (['__EMPTY_TAIL__'], '安装窗口已覆盖到截止日，无需剔除尾段')
+
     for cmd, label in steps:
         if cmd == ['__EMPTY_TAIL__']:
             p_ = os.path.join(BASE, 'af_data/material/af_cohort_ad_tail.csv')

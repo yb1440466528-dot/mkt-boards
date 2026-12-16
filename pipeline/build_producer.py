@@ -14,8 +14,8 @@ import csv, json, os, glob, collections, datetime
 BASE = os.path.expanduser('~/appsflyer')
 MAT = os.path.join(BASE, 'af_data/material')
 OUT = os.path.join(MAT, 'producer_data.json')
-DATA_TO = datetime.date(2026, 12, 16)
-INST_FROM, INST_TO = '2026-12-07', '2026-12-12'
+DATA_TO = datetime.date(2026, 12, 16)      # 数据截止日
+INST_FROM, INST_TO = '2026-12-07', DATA_TO.isoformat()   # 安装区间：12.07 ~ 截止日
 MAXD = 9
 
 consts = json.load(open(os.path.join(MAT, 'producer_consts.json'), encoding='utf-8'))
@@ -24,9 +24,10 @@ payers_by_day = consts['payers_by_day']
 behavior_spend = consts['behavior_spend']
 behavior_iap_const = consts['behavior_iap']
 
-dates = sorted(spend_by_day)
 spend = sum(spend_by_day.values())
-payers = sum(payers_by_day.values())
+def _payers(d):
+    v = payers_by_day.get(d)
+    return v if v is not None else len(af_payers.get(d, ()))
 
 
 def day(s):
@@ -79,11 +80,13 @@ if os.path.exists(_f):
         inst_paid_by_day[d] = inst_paid_by_day.get(d, 0) + int(float(r.get('Installs appsflyer') or 0))
 inst_paid = sum(inst_paid_by_day.values())
 
+
 # ---------- 3. 原始事件：逐日形态 + 广告回收 ----------
 cands = sorted(glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_2026-12-07_*.csv')),
                key=os.path.getmtime)
 RAW = cands[-1]
 
+af_payers = collections.defaultdict(set)
 pur = collections.defaultdict(float)      # (date, dn)
 adv = collections.defaultdict(float)
 pur_b = collections.defaultdict(float)    # (beh, date, dn)
@@ -106,6 +109,8 @@ for r in csv.DictReader(open(RAW, encoding='utf-8-sig', newline='')):
     bh = 'purchase' if 'purchase' in c else ('install' if 'install' in c else 'other')
     ev = r.get('Event Name')
     if ev == 'af_purchase':
+        if (r.get('Media Source') or '') == 'Facebook Ads':
+            af_payers[it].add(r.get('AppsFlyer ID') or r.get('Advertising ID') or '')
         v = (r.get('Event Revenue USD') or '').strip()
         if not v:
             continue
@@ -132,6 +137,10 @@ adv_total = sum(adv_beh.values())
 
 scale = iap_total / pur_all if pur_all else 1.0
 
+# 日期序列 = 有花费的 + 有安装的（覆盖到截止日）
+dates = sorted(set(spend_by_day) | set(inst_paid_by_day) | {DATA_TO.isoformat()})
+payers = sum(_payers(d) for d in dates)
+
 # ---------- 4. 组合曲线 ----------
 curve, cum = [], 0.0
 for n in range(MAXD + 1):
@@ -141,7 +150,7 @@ for n in range(MAXD + 1):
 
 # ---------- 5. 每个安装日 ----------
 cohorts = []
-for d in dates:
+for d in [x for x in dates if (spend_by_day.get(x) or 0) > 0]:
     sp = spend_by_day.get(d) or 0
     md = min(MAXD, (DATA_TO - day(d)).days)
     acc, vals = 0.0, []
@@ -152,8 +161,8 @@ for d in dates:
 
 # ---------- 6. purchase 计划 ----------
 pur_c = []
-for d in dates:
-    sp = behavior_spend.get('purchase', 0) * (spend_by_day.get(d, 0) / spend) if spend else 0
+for d in [x for x in dates if (spend_by_day.get(x) or 0) > 0]:
+    sp = 0.0
     # 用当日花费占比分摊 purchase 计划花费
     sp = 0.0
     md = min(MAXD, (DATA_TO - day(d)).days)
@@ -192,13 +201,13 @@ for typ in ('install', 'purchase'):
 cmap = {c['date']: c['roi'][-1] for c in cohorts}
 daily = []
 for d in dates:
-    sp = spend_by_day[d]
+    sp = spend_by_day.get(d, 0)
     inst = inst_paid_by_day.get(d, 0)
-    pay = payers_by_day.get(d, 0)
+    pay = _payers(d)
     r_now = cmap.get(d[5:], 0)
     daily.append({
         'date': d, 'spend': sp, 'inst_paid': inst,
-        'cpi_paid': round(sp / inst, 2) if inst else 0,
+        'cpi_paid': round(sp / inst, 2) if (inst and sp) else 0,
         'payers': pay, 'pay_rate_paid': round(pay / inst, 4) if inst else 0,
         'roi_now': round(r_now, 4), 'd0_roi': round(r_now, 4),
     })
