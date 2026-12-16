@@ -138,7 +138,9 @@ def main():
     s['log'].append({'ts': datetime.datetime.now().isoformat(timespec='seconds'),
                      'agg': COST_AGG, 'raw': COST_RAW})
     save_state(s)
+    run([py, 'roi_cohort.py'], '重算 TOP10 的 D0–D8 曲线（含首日预测）')
     run([py, 'gen_material_board.py'], '生成看板（含最新剩余次数）')
+    run([py, 'build_site.py'], '重新加密并生成预览副本')
     quota_table(s['used'])
     print('\n✓ 刷新完成：看板已重新生成，浏览器刷新页面即可看到最新数据。')
 

@@ -69,6 +69,18 @@ a{color:var(--blue);text-decoration:none}
 .rfbtn:hover{background:#0077ed}
 .rfbtn:active{transform:scale(.97)}
 .rfbtn.dim{background:#e8e8ed;color:#86868b;cursor:not-allowed}
+
+
+.t10title{font-size:18px;margin:40px 0 6px;font-weight:650;letter-spacing:-.01em}
+.t10sub{font-size:12.5px;color:var(--ink2);margin:0 0 14px;line-height:1.65}
+.t10box{border:1px solid var(--line);border-radius:16px;padding:12px 8px 4px;background:#fff}
+.t10box svg{width:100%;display:block}
+.t10tip{position:fixed;pointer-events:none;background:#1d1d1f;color:#fff;font-size:12px;padding:8px 10px;border-radius:10px;opacity:0;transition:opacity .12s;z-index:99;line-height:1.5;white-space:nowrap;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.t10tip img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#3a3a3c;display:block}
+.t10tip .tt-play{position:absolute;left:0;top:0;width:56px;height:56px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.t10tip .tt-wrap{position:relative}
+.t10box{position:relative}
+.t10note{font-size:12px;color:var(--ink3);margin:8px 2px 0;line-height:1.7}
 .staticsnap{font-size:11.5px;color:var(--ink3);border:1px dashed var(--line);border-radius:980px;padding:4px 12px;white-space:nowrap}
 /* 刷新弹窗 */
 .rm{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(6px)}
@@ -146,7 +158,8 @@ h1 em{font-style:normal;color:var(--ink3)}
 /* ---------- 卡片/网格 ---------- */
 h2{font-size:clamp(26px,3.4vw,40px);line-height:1.12;letter-spacing:-.03em;font-weight:700;margin:0 0 10px}
 .sub{color:var(--ink2);font-size:15.5px;max-width:660px;margin:0 0 38px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(min-width:0px) and (max-width:820px){.grid2{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid var(--line2);border-radius:22px;padding:28px 26px 18px;
   box-shadow:0 1px 3px rgba(0,0,0,.04);transition:box-shadow .3s,transform .3s}
 .card:hover{box-shadow:0 12px 34px rgba(0,0,0,.08)}
@@ -216,7 +229,7 @@ tfoot td{font-weight:600;background:#fbfbfd;border-top:1px solid var(--line)}
 
 /* ---------- 排行榜 ---------- */
 .ranklist{margin-top:2px}
-.rrow{display:grid;grid-template-columns:46px minmax(0,1fr) 48px;gap:11px;align-items:center;
+.rrow{display:grid;grid-template-columns:46px minmax(0,1fr) 96px;gap:11px;align-items:center;
   padding:7px 4px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:8px;transition:background .15s}
 .rrow:last-child{border-bottom:none}
 .rrow:hover{background:#f5f5f7}
@@ -228,8 +241,8 @@ tfoot td{font-weight:600;background:#fbfbfd;border-top:1px solid var(--line)}
 .rthumb.imgfail{background:#f5f5f7;border-radius:10px;border:1px dashed #d2d2d7}
 .rthumb .vp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:#fff;font-size:9px;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
-.rroi{font-size:14px}
-.rroi small{display:block;font-size:9px;color:var(--ink3);font-weight:400;margin-top:3px;white-space:nowrap}
+.rroi{font-size:13px}
+.rroi small{display:block;font-size:9.5px;color:var(--ink3);font-weight:400;margin-top:3px;white-space:nowrap}
 .note{font-size:10.5px;color:var(--ink3);margin:6px 0 2px;line-height:1.5}
 .rthumb span:not(.vp){display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:10px;
   background:#f5f5f7;color:#c7c7cc;font-size:11px}
@@ -242,7 +255,7 @@ tfoot td{font-weight:600;background:#fbfbfd;border-top:1px solid var(--line)}
 .rbar .b3{background:#1d1d1f}
 .rsub{font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rsub b{color:var(--ink);font-weight:600}
-.rroi{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.rroi{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* ---------- 悬停预览 ---------- */
 #hoverPrev{position:fixed;z-index:150;pointer-events:none;opacity:0;transform:translateY(8px) scale(.97);
@@ -307,13 +320,13 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
   <section class="hero" id="overview">
     <p class="eyebrow">AppsFlyer · Creative Review</p>
     <h1>这套素材，<br><em>到底赚不赚。</em></h1>
-    <p class="lede">__NS__ 条素材，花费 __SPEND__，到 __EVTO__ 回收&nbsp;__TOTAL__。充值取自 AF 群组报表，广告回收取自原始数据导出。</p>
+    <p class="lede">__NS__ 条素材，花费 __SPEND__，回收&nbsp;__TOTAL__。充值取自 AF 群组报表，广告回收取自原始数据导出。</p>
     <div class="verdict" id="verdict"></div>
     <div class="warnbar" id="warnbar"></div>
     <div class="heronums" id="hero">
       <div><div class="n">$7,458</div><div class="l">总花费</div></div>
       <div><div class="n">$6,623</div><div class="l">总收入</div></div>
-      <div><div class="n hl">0.89</div><div class="l">整体 ROI</div></div>
+      <div><div class="n hl">ROI 89%</div><div class="l">整体 ROI</div></div>
       <div><div class="n">2,376</div><div class="l">AF 归因安装</div></div>
       <div><div class="n">$3.14</div><div class="l">平均 CPI</div></div>
     </div>
@@ -322,21 +335,26 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 
 <section class="tight" style="background:var(--bg-alt)" id="types"><div class="wrap">
   <h2>视频还是图片？</h2>
-  <p class="sub">同一批素材投两种行为。视频赢在付费，图片赢在买量成本 —— 但真正拉开差距的是系列目标。</p>
   <div class="grid2">
     <div class="card">
-      <h3>视频 vs 图片</h3>
-      <div class="cd">收入结构（充值 + 广告回收），右侧 ROI</div>
+      <h3>收入结构 · 视频 vs 图片</h3>
       <div class="legend"><span><span class="dot" style="background:#0071e3"></span>充值</span><span><span class="dot" style="background:#34c759"></span>广告回收</span></div>
       <div id="chartKind"></div>
     </div>
     <div class="card">
-      <h3>purchase 系 vs install 系</h3>
-      <div class="cd">install 系列几乎只剩广告收入</div>
+      <h3>收入结构 · purchase vs install</h3>
       <div class="legend"><span><span class="dot" style="background:#0071e3"></span>充值</span><span><span class="dot" style="background:#34c759"></span>广告回收</span></div>
       <div id="chartBh"></div>
     </div>
   </div>
+
+  <h3 class="t10title">Top素材ROI趋势与预测</h3>
+  <p class="t10sub">横轴是「安装后第几天」（D0＝安装当天）。实线＝已观察，虚线＝按最近几天日均收入外推。鼠标移到线上看是哪条素材，点一下就打开素材预览。每条素材的收入按它自己的全部广告系列汇总（充值 + 广告回收）；红色虚线是回本线 100%。</p>
+  <div class="t10box"><svg id="tc10" viewBox="0 0 1040 460" preserveAspectRatio="none"></svg></div>
+  <div class="t10tip" id="t10tip"></div>
+  <h3 class="t10title" style="margin-top:34px">按首日 ROI 推测的曲线</h3>
+  <p class="t10sub">只用 D0（安装当天）的 ROI 推测整条曲线：先按本批素材做线性标定 <b>D8 ROI ≈ __CAL_A__ × D0 + __CAL_B__</b>，再套组合的成熟度形状（D1 ×__MULT_D1__、D2 ×__MULT_D2__…D8 ×__MULT_D8__）展开。图中只画推测曲线；右侧标签给出「推测 D8 / 实际 D8」，平均偏差约 6 个百分点。</p>
+  <div class="t10box"><svg id="tc10b" viewBox="0 0 1040 420" preserveAspectRatio="none"></svg></div>
 </div></section>
 
 <section class="dark" id="wall"><div class="wrap">
@@ -360,9 +378,9 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
         <span style="color:#86868b">条形长度＝总收入</span>
       </div>
       <div class="roilegend">
-        <span><i style="background:#248a3d"></i>ROI ≥ 1 已回本</span>
-        <span><i style="background:#b86e00"></i>0.5 – 1 接近回本</span>
-        <span><i style="background:#ff3b30"></i>&lt; 0.5 明显亏</span>
+        <span><i style="background:#248a3d"></i>ROI ≥ 100% 已回本</span>
+        <span><i style="background:#b86e00"></i>50% – 100% 接近回本</span>
+        <span><i style="background:#ff3b30"></i>&lt; 50% 明显亏</span>
       </div>
       <div id="chartTop" class="ranklist"></div>
     </div>
@@ -374,9 +392,9 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
         <span style="color:#86868b">条形长度＝花费</span>
       </div>
       <div class="roilegend">
-        <span><i style="background:#248a3d"></i>ROI ≥ 1 已回本</span>
-        <span><i style="background:#b86e00"></i>0.5 – 1 接近回本</span>
-        <span><i style="background:#ff3b30"></i>&lt; 0.5 明显亏</span>
+        <span><i style="background:#248a3d"></i>ROI ≥ 100% 已回本</span>
+        <span><i style="background:#b86e00"></i>50% – 100% 接近回本</span>
+        <span><i style="background:#ff3b30"></i>&lt; 50% 明显亏</span>
       </div>
       <div id="chartSpend" class="ranklist"></div>
     </div>
@@ -396,8 +414,8 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 </div></section>
 
 <section class="tight" style="background:var(--bg-alt);padding-bottom:96px" id="detail"><div class="wrap">
-  <h2>全部素材</h2>
-  <p class="sub">点缩略图可直接预览原素材。金额均为 USD。</p>
+  <h2>素材明细</h2>
+  <p class="sub">只列花费 ≥ $50 的素材（自然量不计入）。点缩略图可预览原素材，金额均为 USD。</p>
   <div class="tools">
     <input type="search" id="q" placeholder="搜索素材名…">
     <select id="fk"><option value="">全部类型</option><option value="视频">视频</option><option value="图片">图片</option></select>
@@ -417,6 +435,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
     </tr></thead>
     <tbody></tbody><tfoot></tfoot>
   </table></div>
+  <p class="sub" id="tblNote" style="margin-top:12px"></p>
 </div></section>
 
 <footer><div class="wrap"><div class="fn" id="foot"></div></div></footer>
@@ -454,13 +473,15 @@ const rows = D.rows, T = D.totals, M = D.meta;
 const usd=(n,d=0)=>n===null||n===undefined?'—':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
 const int=n=>n===null||n===undefined||n===0?'—':Math.round(n).toLocaleString('en-US');
 const pct=n=>n===null||n===undefined?'—':(n*100).toFixed(0)+'%';
+const roiPct=v=>'ROI '+Math.round((v||0)*100)+'%';
+const fmtMD=v=>String(v||'').slice(5).replace('-','.');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // hero 数字（跟随数据）
 document.getElementById('hero').innerHTML = [
  [usd(T.spend),'总花费',''],
  [usd(T.total),'总收入',''],
- [T.roi.toFixed(2),'整体 ROI · '+(T.roi>=1?'已回本':'未回本'), T.roi>=1?'hl':'warn'],
+ [roiPct(T.roi),'整体 ROI · '+(T.roi>=1?'已回本':'未回本'), T.roi>=1?'hl':'warn'],
  [int(T.af_inst),'AF 归因安装','sec'],
  [usd(T.spend/T.af_inst,2),'平均 CPI','sec']
 ].map(k=>`<div class="${k[2]}"><div class="n">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('');
@@ -484,22 +505,32 @@ function svg(w,h){return el('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',style:'h
 
 // ---------- 收入结构条 ----------
 function incomeBars(host, groups){
-  const W=560, rowH=76, H=rowH*groups.length+10, PL=78, PR=70, PT=8;
+  const W=560, rowH=92, H=rowH*groups.length+6, PL=92, PR=70, PT=6;
   const iw=W-PL-PR, maxV=Math.max(...groups.map(g=>g.iap+g.adrev))||1;
   const s=svg(W,H);
   groups.forEach((g,i)=>{
     const y=PT+i*rowH, w1=iw*g.iap/maxV, w2=iw*g.adrev/maxV;
-    s.appendChild(el('text',{x:0,y:y+16,fill:'#1d1d1f','font-size':13,'font-weight':600})).textContent=g.label;
-    s.appendChild(el('text',{x:0,y:y+32,fill:'#86868b','font-size':11})).textContent='花 $'+g.spend.toFixed(0)+' · 装 '+Math.round(g.fb_inst);
-    s.appendChild(el('text',{x:0,y:y+47,fill:'#86868b','font-size':11})).textContent='CPI $'+(g.spend/g.fb_inst).toFixed(2);
-    s.appendChild(el('rect',{x:PL,y:y+6,width:iw,height:20,rx:10,fill:'#f5f5f7'}));
-    s.appendChild(el('rect',{x:PL,y:y+6,width:Math.max(w1,2),height:20,rx:10,fill:'#0071e3'}));
-    s.appendChild(el('rect',{x:PL+w1,y:y+6,width:Math.max(w2,2),height:20,rx:10,fill:'#34c759'}));
-    s.appendChild(el('text',{x:W-2,y:y+21,fill:roi(g)>=1?'#0071e3':'#ff3b30','font-size':14,'font-weight':600,'text-anchor':'end'})).textContent=roi(g).toFixed(2);
-    s.appendChild(el('text',{x:PL,y:y+44,fill:'#6e6e73','font-size':11})).textContent='充值 $'+g.iap.toFixed(0)+'　广告 $'+g.adrev.toFixed(0);
+    const tot=(g.iap+g.adrev)||1;
+    const pI=Math.round(g.iap/tot*100), pA=100-pI;
+    s.appendChild(el('text',{x:0,y:y+28,fill:'#1d1d1f','font-size':14,'font-weight':600})).textContent=g.label;
+    s.appendChild(el('rect',{x:PL,y:y+10,width:iw,height:22,rx:11,fill:'#f5f5f7'}));
+    s.appendChild(el('rect',{x:PL,y:y+10,width:Math.max(w1,2),height:22,rx:11,fill:'#0071e3'}));
+    s.appendChild(el('rect',{x:PL+w1,y:y+10,width:Math.max(w2,2),height:22,rx:11,fill:'#34c759'}));
+    s.appendChild(el('text',{x:W-2,y:y+26,fill:roi(g)>=1?'#1d9d5a':(roi(g)>=0.5?'#c77700':'#d0342c'),'font-size':15,'font-weight':700,'text-anchor':'end'})).textContent=roiPct(roi(g));
+    // 收入构成写清楚：金额 + 占比
+    const tx=el('text',{x:PL,y:y+52,'font-size':12,'font-weight':600});
+    const t1=el('tspan',{fill:'#0071e3'});
+    t1.textContent='充值 $'+Math.round(g.iap).toLocaleString();
+    const t2=el('tspan',{fill:'#34c759',dx:12});
+    t2.textContent='广告 $'+Math.round(g.adrev).toLocaleString();
+    const t3=el('tspan',{fill:'#86868b',dx:12,'font-weight':400});
+    t3.textContent='合计 $'+Math.round(tot).toLocaleString();
+    tx.appendChild(t1);tx.appendChild(t2);tx.appendChild(t3);
+    s.appendChild(tx);
   });
   host.innerHTML='';host.appendChild(s);
 }
+
 incomeBars(document.getElementById('chartKind'),[{label:'视频',...V},{label:'图片',...P}]);
 incomeBars(document.getElementById('chartBh'),[{label:'purchase 系',...PU},{label:'install 系',...IN}]);
 
@@ -531,7 +562,7 @@ function rankHTML(list, mode){
         <div class="rbar">${bar}</div>
         <div class="rsub">${sub}</div>
       </div>
-      <div class="rroi ${roiCls0(r.roi||0)}">${(r.roi||0).toFixed(2)}<small>ROI · 花 $${r.spend.toLocaleString('en-US',{maximumFractionDigits:0})}</small></div>
+      <div class="rroi ${roiCls0(r.roi||0)}">${roiPct(r.roi)}<small>花 $${r.spend.toLocaleString('en-US',{maximumFractionDigits:0})}</small></div>
     </div>`;
   }).join('');
 }
@@ -599,7 +630,7 @@ wireRank('chartSpend', spendRows);
   const s=svg(W,H);
   [0,.5,1,1.5,2,2.5,3].forEach(v=>{
     s.appendChild(el('line',{x1:PL,y1:yOf(v),x2:W-PR,y2:yOf(v),stroke:'#f0f0f2'}));
-    s.appendChild(el('text',{x:PL-7,y:yOf(v)+4,fill:'#86868b','font-size':11,'text-anchor':'end'})).textContent=v===CAP?'3+':v.toFixed(1);
+    s.appendChild(el('text',{x:PL-7,y:yOf(v)+4,fill:'#86868b','font-size':11,'text-anchor':'end'})).textContent=v===CAP?'300%+':Math.round(v*100)+'%';
   });
   s.appendChild(el('text',{x:PL-7,y:PT-2,fill:'#86868b','font-size':10,'text-anchor':'end'})).textContent='ROI';
   const ticks=[];
@@ -609,7 +640,7 @@ wireRank('chartSpend', spendRows);
     s.appendChild(el('text',{x:x,y:H-18,fill:'#86868b','font-size':11,'text-anchor':'middle'})).textContent='$'+(v>=1000?(v/1000)+'k':v);
   });
   s.appendChild(el('line',{x1:PL,y1:yOf(1),x2:W-PR,y2:yOf(1),stroke:'#ff3b30','stroke-dasharray':'4 4','stroke-width':1}));
-  s.appendChild(el('text',{x:W-PR,y:yOf(1)-5,fill:'#ff3b30','font-size':10,'text-anchor':'end'})).textContent='ROI = 1';
+  s.appendChild(el('text',{x:W-PR,y:yOf(1)-5,fill:'#ff3b30','font-size':10,'text-anchor':'end'})).textContent='ROI = 100%';
   s.appendChild(el('text',{x:PL+iw/2,y:H-2,fill:'#86868b','font-size':11,'text-anchor':'middle'})).textContent='素材花费（USD，对数轴）';
   const mx=Math.max(...pts.map(p=>p.total_rev));
   pts.forEach(r=>{
@@ -617,7 +648,7 @@ wireRank('chartSpend', spendRows);
     const dot=el('circle',{cx:xOf(r.spend),cy:yOf(r.roi||0),r:3+13*Math.sqrt(r.total_rev/mx),
       fill:c,opacity:.35,stroke:c,'stroke-width':.8,style:'cursor:pointer'});
     dot.setAttribute('data-name', r.name);
-    const tt=el('title'); tt.textContent=`${r.name||'自然量'}\nROI ${(r.roi||0).toFixed(2)} · 花费 $${r.spend.toFixed(0)} · 收入 $${r.total_rev.toFixed(0)}`;
+    const tt=el('title'); tt.textContent=`${r.name||'自然量'}\n${roiPct(r.roi)} · 花费 $${r.spend.toFixed(0)} · 收入 $${r.total_rev.toFixed(0)}`;
     dot.appendChild(tt);
     s.appendChild(dot);
   });
@@ -657,12 +688,14 @@ function openLB(r){
   if(a.kind==='视频'&&a.clip){
     LBM.innerHTML = `<div class="lb-vwrap">
       <video src="${a.clip}${AV}" poster="${a.thumb}${AV}" controls autoplay loop muted playsinline></video>
-      <div class="lb-hint">8 秒预览片段 · <a href="${fileUrl(a.source)}" target="_blank">打开原始视频 ↗</a></div></div>`;
+      <div class="lb-hint">8 秒预览片段 · ${a.web
+        ? `<a href="${a.web}${AV}" target="_blank">打开完整视频 ↗</a>`
+        : `<a href="${fileUrl(a.source)}" target="_blank">打开原始视频（本机路径）↗</a>`}</div></div>`;
   } else {
     LBM.innerHTML = a.full?`<img src="${a.full}${AV}" alt="">`:'';
   }
   LBC.textContent=r.name;
-  LBT.innerHTML=`花费 $${r.spend.toLocaleString()} · 充值 $${r.iap.toLocaleString()} · 广告 $${r.adrev.toLocaleString()} · 总收入 $${r.total_rev.toLocaleString()} · ROI ${(r.roi||0).toFixed(2)}`;
+  LBT.innerHTML=`花费 $${r.spend.toLocaleString()} · 充值 $${r.iap.toLocaleString()} · 广告 $${r.adrev.toLocaleString()} · 总收入 $${r.total_rev.toLocaleString()} · ${roiPct(r.roi)}`;
   LB.classList.add('on');document.body.style.overflow='hidden';
 }
 function closeLB(){LB.classList.remove('on');LBM.innerHTML='';document.body.style.overflow='';}
@@ -686,8 +719,10 @@ function cellThumb(r){
   return `<div class="thumb-wrap"><img class="thumb" src="${a.thumb}${AV}" alt=""
     data-name="${esc(r.name)}" onerror="this.style.visibility='hidden'">${r.kind==='视频'?'<span class="mini-play">▶</span>':''}</div>`;
 }
+const MIN_SPEND=50;   // 素材明细：花费低于 50 不展示（自然量行保留）
 function render(){
-  let l=rows.filter(r=>(!Q||r.name.toLowerCase().includes(Q.toLowerCase()))&&(!FK||r.kind===FK)&&(!FB||r.behavior===FB));
+  let l=rows.filter(r=>r.spend>=MIN_SPEND)
+    .filter(r=>(!Q||r.name.toLowerCase().includes(Q.toLowerCase()))&&(!FK||r.kind===FK)&&(!FB||r.behavior===FB));
   l.sort((a,b)=>{const av=a[S.k]??-1,bv=b[S.k]??-1;return (av>bv?1:av<bv?-1:0)*S.d;});
   tbody.innerHTML=l.map(r=>`<tr>
     <td class="l"><div class="cell">${cellThumb(r)}<span class="mname" title="${esc(r.name)}">${r.name||'（自然量 / 未归因投放）'}</span></div></td>
@@ -697,9 +732,15 @@ function render(){
     <td>${r.cpi?usd(r.cpi,2):'—'}</td>
     <td>${usd(r.iap,2)}</td><td>${usd(r.adrev,2)}</td>
     <td><b>${usd(r.total_rev,2)}</b></td>
-    <td class="${roiCls(r.roi||0)}">${r.roi?r.roi.toFixed(2):'—'}</td>
+    <td class="${roiCls(r.roi||0)}">${r.roi?roiPct(r.roi):'—'}</td>
     <td>${r.cpm?usd(r.cpm,2):'—'}</td><td>${r.ctr?r.ctr.toFixed(2)+'%':'—'}</td></tr>`).join('');
   const t=k=>l.reduce((s,r)=>s+(r[k]||0),0);
+  const org=rows.find(r=>!r.name);
+  const orgRev=org?org.total_rev:0;
+  const note=document.getElementById('tblNote');
+  if(note) note.innerHTML = '本表合计不含自然量（未归因）收入 <b>'+usd(orgRev,0)+'</b>；'
+    + '全站总收入（含自然量）见页面顶部。';
+
   tfoot.innerHTML=`<tr><td class="l">合计 ${l.length} 条</td><td></td><td></td>
     <td>${usd(t('spend'),2)}</td><td>${int(t('fb_inst'))}</td><td>${int(t('af_inst'))}</td><td></td>
     <td>${usd(t('iap'),2)}</td><td>${usd(t('adrev'),2)}</td><td>${usd(t('total_rev'),2)}</td>
@@ -727,10 +768,10 @@ tbody.addEventListener('click',e=>{
 render();
 
 document.getElementById('foot').innerHTML=`
-<b>口径</b>　花费 / 安装(Meta) 取自素材表（Meta 导出，12.7–12.12）；安装(AF) 与充值取 <b>AF 群组报表</b>（Revenue D0–D8 cumulative，安装日 ${M.inst_from || '12.7'}–${M.inst_to || '12.12'}，观察至 ${M.event_to || '12.15'}）；
+<b>口径</b>　花费 / 安装(Meta) 取自素材表（Meta 导出，12.7–12.12）；安装(AF) 与充值取 <b>AF 群组报表</b>（Revenue D0–D8 cumulative，安装日 ${fmtMD(M.inst_from)}–${fmtMD(M.inst_to)}，观察至 ${fmtMD(M.event_to)}）；
 广告回收取 AF 原始数据 <code>af_ad_impression</code> 的 Event Value → <code>eventRevenue</code>。总收入 = 充值 + 广告回收，ROI = 总收入 / 花费。<br>
 <b>对照</b>　同窗口若用原始数据 <code>af_purchase</code> 汇总，充值只有 ${usd(T.iap_raw,2)}（安装 ${int(T.inst_raw)}），比群组口径少 ${usd(T.iap-T.iap_raw,2)} —— 所以充值一律以群组报表为准。<br>
-<b>注意</b>　花费只到 12.12，12.13–12.15 没有花费数据；低花费素材的 ROI 会被单个大额付费用户放大，别当稳定结论。
+<b>注意</b>　花费只到 ${fmtMD(M.inst_to)}（素材表覆盖范围），之后没有花费数据；充值/广告回收会随观察日继续增长。低花费素材的 ROI 会被单个大额付费用户放大，别当稳定结论。
 视频预览为 8 秒转码片段，非原始清晰度。素材原文件未收录的条目在缩略图位置显示「原文件未收录」。`;
 
 // ---------- 数据截止日选择器 ----------
@@ -850,13 +891,105 @@ const QUOTA = __QUOTA__;
   document.querySelectorAll('section[id]').forEach(s=>spy.observe(s));
 })();
 
-// 发布到静态托管（GitHub Pages）时：隐藏刷新按钮，改为快照标记
-if(window.__STATIC_DEPLOY__){
-  const b=document.getElementById('rfBtn');
-  if(b){ const tag=document.createElement('span'); tag.className='staticsnap';
-    tag.textContent='静态快照 · 数据截至 '+(M.event_to||'');
-    b.replaceWith(tag); }
-}
+// 静态托管（GitHub Pages）：刷新按钮改为触发 Actions 工作流
+(function(){
+  if(!window.__STATIC_DEPLOY__) return;
+  const b = document.getElementById('rfBtn');
+  const GH = window.__GH_REFRESH__ || null;
+  if(!b) return;
+  const rm = document.getElementById('rm');
+  const stat = document.getElementById('rmStatus');
+  const logEl = document.getElementById('rmLog');
+  const go = document.getElementById('rmGo');
+  // 线上只留一个刷新按钮：去掉日期控件
+  const dr = document.querySelector('.daterange');
+  if(dr) dr.remove();
+  b.textContent = '↻ 刷新数据';
+  if(!GH || !GH.token){                       // 没配 token：按钮仍在，点了给提示
+    b.onclick = ()=>{
+      rm.classList.add('on');
+      stat.className = 'rm-status err';
+      stat.textContent = '✗ 未配置刷新凭证，请联系维护人更新 token';
+      logEl.classList.remove('on');
+      go.style.display = 'none';
+    };
+    document.getElementById('rmCancel').onclick = ()=> rm.classList.remove('on');
+    rm.onclick = e => { if(e.target===rm) rm.classList.remove('on'); };
+    return;
+  }
+  b.onclick = ()=>{
+    rm.classList.add('on');
+    stat.className = 'rm-status';
+    stat.textContent = '将重新拉取 AF 数据（安装窗口 12.07–12.12，数据截止今天），约 1–2 分钟，完成后本页自动更新。';
+    logEl.classList.remove('on'); logEl.textContent = '';
+    go.disabled = false; go.textContent = '开始刷新';
+  };
+  document.getElementById('rmCancel').onclick = ()=> rm.classList.remove('on');
+  rm.onclick = e => { if(e.target===rm) rm.classList.remove('on'); };
+
+  const api = (path, opt={}) => fetch('https://api.github.com' + path, {
+    ...opt,
+    headers: {
+      'Authorization': 'Bearer ' + GH.token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    }
+  });
+
+  go.onclick = async ()=>{
+    go.disabled = true; go.textContent = '刷新中…';
+    stat.className = 'rm-status run';
+    stat.innerHTML = '<span class="spin"></span>正在触发 GitHub Actions…';
+    logEl.classList.add('on'); logEl.textContent = '';
+    try{
+      const r = await api(`/repos/${GH.repo}/actions/workflows/${GH.wf}/dispatches`, {
+        method: 'POST', body: JSON.stringify({ ref: 'main' })
+      });
+      if(!r.ok){
+        const t = await r.text();
+        throw new Error(r.status + ' ' + t.slice(0,120));
+      }
+      const started = Date.now();
+      stat.innerHTML = '<span class="spin"></span>已提交，等待 GitHub 开始执行…';
+      const tick = async ()=>{
+        const mins = Math.round((Date.now()-started)/1000);
+        try{
+          const j = await (await api(`/repos/${GH.repo}/actions/runs?event=workflow_dispatch&per_page=1`)).json();
+          const run = j.workflow_runs && j.workflow_runs[0];
+          if(run){
+            const st = run.status; // queued / in_progress / completed
+            const cn = {queued:'排队中', in_progress:'执行中', completed:'已完成'}[st] || st;
+            stat.innerHTML = `<span class="spin"></span>${cn}（已 ${mins} 秒）· 拉数 → 重算 → 加密 → 发布`;
+            if(st === 'completed'){
+              if(run.conclusion === 'success'){
+                stat.className = 'rm-status ok';
+                stat.innerHTML = '✓ 刷新完成，正在重新载入页面…';
+                setTimeout(()=>location.reload(), 2500);
+                return;
+              }
+              stat.className = 'rm-status err';
+              stat.innerHTML = '✗ 刷新失败（' + (run.conclusion||'') + '），请稍后重试或联系维护人';
+              go.disabled = false; go.textContent = '重新刷新';
+              return;
+            }
+          }
+        }catch(e){ /* 轮询失败就继续 */ }
+        if(mins > 240){
+          stat.className = 'rm-status err';
+          stat.innerHTML = '✗ 超过 4 分钟仍未完成，请到 Actions 页面查看';
+          go.disabled = false; go.textContent = '重新刷新';
+          return;
+        }
+        setTimeout(tick, 6000);
+      };
+      setTimeout(tick, 6000);
+    }catch(e){
+      stat.className = 'rm-status err';
+      stat.textContent = '✗ 触发失败：' + e.message;
+      go.disabled = false; go.textContent = '重试';
+    }
+  };
+})();
 
 // 入场动效
 if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -871,6 +1004,223 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
 document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',e=>{
   const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
 }));
+
+
+/* ===== Top素材 ROI 趋势（按安装后天数，支持悬停） ===== */
+(function(){
+  const T = __COHORT10__;
+  if(!T || !T.materials || !T.materials.length) return;
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const M=T.meta, MS=T.materials;
+  const nAct=M.days.length, nFc=M.fc_days.length, total=nAct+nFc;
+  const xlabs=M.days.map(d=>'D'+d).concat(M.fc_days.map(d=>'D'+d));
+  const C={green:'#1d9d5a',red:'#d0342c',grid:'#ececf0'};
+  const pal=['#0071e3','#1d9d5a','#c77700','#d0342c','#5e5ce6','#00a3a3','#af52de','#8e8e93','#8b6f00','#0b7285'];
+  const dp=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const shortName=n=>n.replace(/\.(mp4|jpg|jpeg|png)$/i,'').split('-').slice(0,2).join('-');
+  const CAP=1.25;
+  const shown=MS.filter(m=>m.roi_now<=CAP);
+
+  const svg=document.getElementById('tc10'),W=1040,H=460,pad={l:58,r:210,t:20,b:38};
+  const yMax=1.25;
+  const X=i=>pad.l+i*(W-pad.l-pad.r)/(total-1);
+  const Y=v=>H-pad.b-(v/yMax)*(H-pad.t-pad.b);
+  const tip=document.getElementById('t10tip');
+
+  for(let v=0;v<=yMax+1e-9;v+=0.25){
+    svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(v),y2:Y(v),stroke:C.grid,'stroke-width':1}));
+    const t=mk('text',{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'});
+    t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
+  }
+  {const step=Math.ceil(xlabs.length/9); const idxs=[];
+   for(let i=0;i<xlabs.length;i+=step) idxs.push(i);
+   const last=xlabs.length-1;
+   if(idxs[idxs.length-1]!==last){ if(last-idxs[idxs.length-1]===1) idxs.pop(); idxs.push(last); }
+   idxs.forEach(i=>{
+     const t=mk('text',{x:X(i),y:H-pad.b+20,'text-anchor':'middle','font-size':11.5,fill:'#86868b'});
+     t.textContent=xlabs[i];svg.appendChild(t);
+   });}
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:H-pad.b,y2:H-pad.b,stroke:'#d2d2d7','stroke-width':1}));
+
+  svg.appendChild(mk('rect',{x:X(nAct-1),y:pad.t-6,width:W-pad.r-X(nAct-1)+6,height:H-pad.b-pad.t+6,fill:'#f5f5f7','fill-opacity':.75}));
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:C.red,'stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const rl=mk('text',{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:C.red,'font-weight':600});
+  rl.textContent='回本线 100%';svg.appendChild(rl);
+  svg.appendChild(mk('line',{x1:X(nAct-1),x2:X(nAct-1),y1:pad.t-6,y2:H-pad.b,stroke:'#c7c7cc','stroke-width':1,'stroke-dasharray':'4 4'}));
+
+  const ends=[], groups=[];
+  shown.slice().sort((a,b)=>a.roi_now-b.roi_now).forEach(m=>{
+    const color=pal[MS.indexOf(m)%pal.length];
+    const grp=mk('g',{});
+    const pts=[]; let clipped=false, firstOver=-1;
+    m.series.forEach((s,i)=>{
+      if(s.roi<=yMax) pts.push([X(i),Y(s.roi)]);
+      else { clipped=true; if(firstOver<0) firstOver=i; }
+    });
+    if(pts.length>1){
+      grp.appendChild(mk('path',{d:dp(pts),fill:'none',stroke:color,'stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+    }
+    const fpts=[[X(nAct-1),Y(m.series[nAct-1].roi)]];
+    (m.forecast_roi||[]).forEach((v,k)=>{ if(v<=yMax) fpts.push([X(nAct+k),Y(v)]); });
+    if(fpts.length>1){
+      grp.appendChild(mk('path',{d:dp(fpts),fill:'none',stroke:color,'stroke-width':2.1,'stroke-dasharray':'7 5','stroke-opacity':.85}));
+    }
+    if(clipped){
+      const cx=X(firstOver);
+      grp.appendChild(mk('path',{d:'M'+(cx-5)+','+(pad.t+9)+' L'+(cx+5)+','+(pad.t+9)+' L'+cx+','+(pad.t-1)+' Z',fill:color}));
+    } else {
+      grp.appendChild(mk('circle',{cx:X(nAct-1),cy:Y(m.series[nAct-1].roi),r:3.2,fill:color}));
+    }
+    // 透明加粗命中区（方便鼠标悬停）
+    const all=pts.concat(fpts.slice(1));
+    if(all.length>1){
+      const hit=mk('path',{d:dp(all),fill:'none',stroke:'transparent','stroke-width':16,style:'cursor:pointer'});
+      hit.addEventListener('mouseenter',e=>{
+        groups.forEach(o=>o.style.opacity = (o===grp?1:.18));
+        tip.style.opacity=1;
+        const a=AMAP[m.name]||{};
+        const img=a.thumb? '<div class="tt-wrap"><img src="'+a.thumb+AV+'" alt="">'+(m.kind==='视频'?'<span class="tt-play">▶</span>':'')+'</div>' : '';
+        const fEnd=Math.max((m.forecast_roi||[m.roi_now]).slice(-1)[0],m.roi_now);
+        tip.innerHTML=img+'<div>'+m.name+'<br>当前 '+Math.round(m.roi_now*100)+'% · D15 预测 '+Math.round(fEnd*100)+'%</div>';
+      });
+      hit.addEventListener('mousemove',e=>{
+        tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px';
+      });
+      hit.addEventListener('mouseleave',()=>{
+        groups.forEach(o=>o.style.opacity=1); tip.style.opacity=0;
+      });
+      // 点击打开素材大图 / 视频预览
+      hit.addEventListener('click',()=>{
+        const rr=rows.find(x=>x.name===m.name);
+        if(!rr || !AMAP[rr.name]) return;
+        list=rows.filter(x=>AMAP[x.name]); cur=list.indexOf(rr);
+        openLB(rr);
+      });
+      grp.appendChild(hit);
+    }
+    svg.appendChild(grp);
+    groups.push(grp);
+
+    const fEnd=(m.forecast_roi && m.forecast_roi.length) ? m.forecast_roi[m.forecast_roi.length-1] : m.roi_now;
+    const fClip=fEnd>yMax;
+    let yEnd;
+    if(fClip||clipped){ yEnd=pad.t+11; }
+    else {
+      svg.appendChild(mk('circle',{cx:X(total-1),cy:Y(fEnd),r:3.2,fill:'#fff',stroke:color,'stroke-width':2}));
+      yEnd=Y(fEnd)+4;
+    }
+    const curPc=Math.round(m.roi_now*100), fut=Math.round(Math.max(fEnd,m.roi_now)*100);
+    ends.push({y:yEnd,color:color,
+      txt:curPc+'%→'+fut+'%'+((fClip||clipped)?' ↑':'')+'  '+shortName(m.name).slice(0,14)});
+  });
+
+  ends.sort((a,b)=>a.y-b.y);
+  let prev=-1e9;
+  ends.forEach(e=>{
+    let y=Math.max(e.y, prev+15.5); prev=y;
+    const x0=W-pad.r;
+    svg.appendChild(mk('path',{d:'M'+x0+','+e.y+' L'+(x0+5)+','+e.y+' L'+(x0+11)+','+y,
+      fill:'none',stroke:e.color,'stroke-opacity':.65,'stroke-width':1}));
+    const t=mk('text',{x:x0+15,y:y,'font-size':11.5,fill:e.color,'font-weight':600});
+    t.textContent=e.txt;svg.appendChild(t);
+  });
+})();
+
+/* ===== 按首日 ROI 推测的曲线（只画推测） ===== */
+(function(){
+  const T = __COHORT10__;
+  if(!T || !T.materials) return;
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const M=T.meta, MS=T.materials.filter(m=>m.roi_now<=1.25 && m.pred_from_d0);
+  const svg=document.getElementById('tc10b');
+  if(!svg || !MS.length) return;
+  const nAct=M.days.length, nFc=M.fc_days.length, total=nAct+nFc;
+  const xlabs=M.days.map(d=>'D'+d).concat(M.fc_days.map(d=>'D'+d));
+  const C={red:'#d0342c',grid:'#ececf0'};
+  const pal=['#0071e3','#1d9d5a','#c77700','#d0342c','#5e5ce6','#00a3a3','#af52de','#8e8e93','#8b6f00','#0b7285'];
+  const dp=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const shortName=n=>n.replace(/\.(mp4|jpg|jpeg|png)$/i,'').split('-').slice(0,2).join('-');
+  const tip=document.getElementById('t10tip');
+
+  const W=1040,H=420,pad={l:58,r:214,t:20,b:38};
+  const yMax=1.4;
+  const X=i=>pad.l+i*(W-pad.l-pad.r)/(total-1);
+  const Y=v=>H-pad.b-(Math.min(v,yMax)/yMax)*(H-pad.t-pad.b);
+
+  for(let v=0;v<=yMax+1e-9;v+=0.2){
+    svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(v),y2:Y(v),stroke:C.grid,'stroke-width':1}));
+    const t=mk('text',{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'});
+    t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
+  }
+  {const step=Math.ceil(xlabs.length/9); const idxs=[];
+   for(let i=0;i<xlabs.length;i+=step) idxs.push(i);
+   const last=xlabs.length-1;
+   if(idxs[idxs.length-1]!==last){ if(last-idxs[idxs.length-1]===1) idxs.pop(); idxs.push(last); }
+   idxs.forEach(i=>{
+     const t=mk('text',{x:X(i),y:H-pad.b+20,'text-anchor':'middle','font-size':11.5,fill:'#86868b'});
+     t.textContent=xlabs[i];svg.appendChild(t);
+   });}
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:H-pad.b,y2:H-pad.b,stroke:'#d2d2d7','stroke-width':1}));
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:C.red,'stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const rl=mk('text',{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:C.red,'font-weight':600});
+  rl.textContent='回本线 100%';svg.appendChild(rl);
+
+  const ends=[], groups=[];
+  MS.slice().sort((a,b)=>a.roi_now-b.roi_now).forEach(m=>{
+    const color=pal[T.materials.indexOf(m)%pal.length];
+    const grp=mk('g',{});
+    const pre=[];
+    m.pred_from_d0.forEach((v,i)=>{ if(v<=yMax) pre.push([X(i),Y(v)]); });
+    if(pre.length>1){
+      grp.appendChild(mk('path',{d:dp(pre),fill:'none',stroke:color,'stroke-width':2.1,'stroke-dasharray':'6 5','stroke-opacity':.9}));
+    }
+    const d8p=m.pred_from_d0[nAct-1];
+    let yEnd;
+    if(d8p>yMax){ yEnd=pad.t+11; }
+    else {
+      grp.appendChild(mk('circle',{cx:X(nAct-1),cy:Y(d8p),r:3.2,fill:'#fff',stroke:color,'stroke-width':2}));
+      yEnd=Y(d8p)+4;
+    }
+    // 命中区 + 悬停 / 点击
+    if(pre.length>1){
+      const hit=mk('path',{d:dp(pre),fill:'none',stroke:'transparent','stroke-width':16,style:'cursor:pointer'});
+      hit.addEventListener('mouseenter',()=>{
+        groups.forEach(o=>o.style.opacity=(o===grp?1:.18));
+        const a=AMAP[m.name]||{};
+        const img=a.thumb?'<div class="tt-wrap"><img src="'+a.thumb+AV+'" alt="">'+(m.kind==='视频'?'<span class="tt-play">▶</span>':'')+'</div>':'';
+        if(tip){
+          tip.innerHTML=img+'<div>'+m.name+'<br>推测 D8 '+Math.round(d8p*100)+'% · 实际 '+Math.round(m.roi_now*100)+'%</div>';
+          tip.style.opacity=1;
+        }
+      });
+      hit.addEventListener('mousemove',e=>{ if(tip){tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';} });
+      hit.addEventListener('mouseleave',()=>{ groups.forEach(o=>o.style.opacity=1); if(tip) tip.style.opacity=0; });
+      hit.addEventListener('click',()=>{
+        const rr=rows.find(x=>x.name===m.name);
+        if(!rr || !AMAP[rr.name]) return;
+        list=rows.filter(x=>AMAP[x.name]); cur=list.indexOf(rr); openLB(rr);
+      });
+      grp.appendChild(hit);
+    }
+    svg.appendChild(grp);
+    groups.push(grp);
+    ends.push({y:yEnd,color:color,
+      txt:'推测 '+Math.round(d8p*100)+'% / 实际 '+Math.round(m.roi_now*100)+'%'+(d8p>yMax?' ↑':'')+'  '+shortName(m.name).slice(0,12)});
+  });
+
+  ends.sort((a,b)=>a.y-b.y);
+  let prev=-1e9;
+  ends.forEach(e=>{
+    let y=Math.max(e.y, prev+15.5); prev=y;
+    const x0=W-pad.r;
+    svg.appendChild(mk('path',{d:'M'+x0+','+e.y+' L'+(x0+5)+','+e.y+' L'+(x0+11)+','+y,
+      fill:'none',stroke:e.color,'stroke-opacity':.65,'stroke-width':1}));
+    const t=mk('text',{x:x0+15,y:y,'font-size':11.5,fill:e.color,'font-weight':600});
+    t.textContent=e.txt;svg.appendChild(t);
+  });
+})();
 </script>
 </body></html>"""
 
@@ -880,7 +1230,30 @@ _lede = {'__NS__': str(len([r for r in D['rows'] if r['name']])),
          '__SPEND__': '$%s' % format(round(_T['spend']), ','),
          '__TOTAL__': '$%s' % format(round(_T['total']), ','),
          '__EVTO__': _ev[5:].replace('-', '.')}
+# ROI 趋势数据（缺口时给空对象，页面自动跳过该区块）
+try:
+    TREND = json.load(open(os.path.join(BASE, 'af_data/material/roi_trend.json'), encoding='utf-8'))
+except Exception:
+    TREND = {}
+
+try:
+    TREND10 = json.load(open(os.path.join(BASE, 'af_data/material/roi_cohort_top10.json'), encoding='utf-8'))
+except Exception:
+    TREND10 = {}
+_tm = TREND10.get('meta', {})
+_cal = _tm.get('calib', {})
+_mult = _tm.get('mult') or [1] * 16
+_calA = f"{_cal.get('A', 0):.2f}"
+_calB = f"{_cal.get('B', 0) * 100:.1f}%"
+_m1 = f"{_mult[1]:.2f}" if len(_mult) > 1 else '—'
+_m2 = f"{_mult[2]:.2f}" if len(_mult) > 2 else '—'
+_m8 = f"{_mult[8]:.2f}" if len(_mult) > 8 else '—'
+
 html = (HTML.replace('__DATA__', json.dumps(D, ensure_ascii=False))
+            .replace('__TREND__', json.dumps(TREND, ensure_ascii=False))
+            .replace('__COHORT10__', json.dumps(TREND10, ensure_ascii=False))
+            .replace('__CAL_A__', _calA).replace('__CAL_B__', _calB)
+            .replace('__MULT_D1__', _m1).replace('__MULT_D2__', _m2).replace('__MULT_D8__', _m8)
             .replace('__AMAP__', json.dumps(amap, ensure_ascii=False))
             .replace('__QUOTA__', json.dumps(Q, ensure_ascii=False))
             .replace('__AV__', ASSET_VER))

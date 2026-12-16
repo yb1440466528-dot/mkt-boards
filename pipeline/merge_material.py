@@ -4,12 +4,6 @@ import csv, json, re, os, collections
 
 BASE = os.path.expanduser('~/appsflyer')
 import glob as _glob
-if _a.raw:
-    RAW = _a.raw
-else:
-    _cands = sorted(_glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_*.csv')),
-                    key=os.path.getmtime)
-    RAW = _cands[-1] if _cands else ''
 MAT = os.path.join(BASE, 'af_data/material')
 OUTDIR = os.path.join(BASE, 'af_data/material')
 
@@ -20,6 +14,12 @@ _ap.add_argument('--to', dest='dt', default='2026-12-12')         # 安装 cohor
 _ap.add_argument('--event-to', dest='evto', default=None)         # 数据截止日（可选，默认今天）
 _ap.add_argument('--raw-file', dest='raw', default=None)          # 指定原始导出文件
 _a = _ap.parse_args()
+if _a.raw:
+    RAW = _a.raw
+else:
+    _cands = sorted(_glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_*.csv')),
+                    key=os.path.getmtime)
+    RAW = _cands[-1] if _cands else ''
 INST_FROM, INST_TO = _a.df, _a.dt                 # 安装 cohort 窗口（写死，跟素材表一致）
 EVENT_TO = _a.evto or datetime.date.today().isoformat()
 SPEND_WINDOW = '2026-12-07~2026-12-12'            # 素材表（Meta 花费）覆盖范围

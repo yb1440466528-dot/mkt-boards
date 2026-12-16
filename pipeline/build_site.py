@@ -6,7 +6,7 @@
   momo_material_board_2026-12-15.html 加密后的素材看板（其余旧看板同批加密）
   assets/…                            素材缩略图/片段（不加密，页面加密后才会拿到路径）
 """
-import os, pathlib, re, shutil, subprocess, sys
+import json, os, pathlib, re, shutil, subprocess, sys
 
 af = pathlib.Path.home() / "appsflyer"
 src = af / "site_src"
@@ -37,8 +37,20 @@ for b in boards:
         continue
     html = srcf.read_text(encoding="utf-8", errors="replace")
     if "momo_material_board" in b:
-        html = html.replace("</head>", "<script>window.__STATIC_DEPLOY__=true;</script></head>", 1)
+        # 注入静态标记 + GitHub 触发配置（token 来自环境变量或 gh_pat.txt，不写进仓库明文）
+        tok = os.environ.get("GH_PAT", "").strip()
+        if not tok:
+            f = af / "gh_pat.txt"
+            tok = f.read_text(encoding="utf-8").strip() if f.exists() else ""
+        repo = os.environ.get("GH_REPO", "yb1440466528-dot/mkt-boards")
+        cfg = json.dumps({"repo": repo, "wf": "refresh.yml", "token": tok}, ensure_ascii=False)
+        inject = ("<script>window.__STATIC_DEPLOY__=true;"
+                  f"window.__GH_REFRESH__={cfg};</script></head>")
+        html = html.replace("</head>", inject, 1)
     (tmp / b).write_text(html, encoding="utf-8")
+    # 预览副本放到 dashboard/ 里（旁边就有 assets/，图片路径才有效；不会被推送）
+    if "momo_material_board" in b:
+        (dash / "preview_static.html").write_text(html, encoding="utf-8")
 
 inputs = [str(src / "index.html")] + [str(tmp / b) for b in boards if (tmp / b).exists()]
 missing = [b for b in boards if not (dash / b).exists()]

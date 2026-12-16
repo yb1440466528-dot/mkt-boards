@@ -73,8 +73,7 @@ def fetch(url: str, token: str, retries: int = 3) -> bytes:
                 time.sleep(wait)
                 continue
             if "maximum number of in-app event reports" in body.lower():
-                sys.exit("原始导出额度已用完：AF 限制每 app 每天 12 份 in_app_events 报告，今天的份额用尽了。
-"
+                sys.exit("原始导出额度已用完：AF 限制每 app 每天 12 份 in_app_events 报告，今天的份额用尽了。"
                          "群组报表（聚合）额度不受影响，明天再跑即可。")
             hint = {
                 401: "token 无效或过期（需 V2.0 token）",
