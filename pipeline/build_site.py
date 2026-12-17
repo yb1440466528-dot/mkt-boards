@@ -68,6 +68,12 @@ for b in boards:
             html = html.replace('<script src="producer_hover.js"></script>',
                                 "<script>\n" + hj.read_text(encoding="utf-8") + "\n</script>")
     if "momo_material_board" in b:
+        # 刷新功能已挪到落地页：直接删掉素材看板里的按钮（不是隐藏），并让脚本容错
+        import re as _re
+        html = _re.sub(r'<button class="rfbtn" id="rfBtn">.*?</button>', '', html, count=1, flags=_re.S)
+        html = html.replace("const b=document.getElementById('rfBtn');",
+                            "const b=document.getElementById('rfBtn')||{classList:{add(){},remove(){}},style:{},"
+                            "set textContent(v){},get textContent(){return ''},set onclick(v){}};")
         html = html.replace('</head>', '<style>.rfbtn{display:none!important}</style></head>', 1)
     # 每个看板加一个显眼的「返回」按钮
     BACK = ('<a class="hermes-back" href="index.html" title="返回看板列表">'
