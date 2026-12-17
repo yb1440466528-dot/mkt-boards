@@ -42,7 +42,7 @@ section{{padding:44px 0;border-top:1px solid var(--line)}}
 h2{{font-size:clamp(20px,2.6vw,28px);letter-spacing:-.02em;margin:0 0 6px;font-weight:700}}
 .lead{{font-size:13.5px;color:var(--ink2);margin:0 0 26px}}
 .cards{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-@media(min-width:760px){{.cards{{grid-template-columns:repeat(7,minmax(0,1fr))}}}}
+@media(min-width:760px){{.cards{{grid-template-columns:repeat(8,minmax(0,1fr))}}}}
 .card{{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}}
 .card .lab{{font-size:11.5px;color:var(--ink2);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
@@ -81,8 +81,9 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
     <div class="card"><div class="lab">充值回收</div><div class="val">${T['iap']:,.0f}</div></div>
     <div class="card"><div class="lab">广告回收</div><div class="val">${T['adrev']:,.0f}</div></div>
     <div class="card"><div class="lab">广告新增（AF）</div><div class="val">{T['inst_af_paid']:,}</div></div>
-    <div class="card"><div class="lab">CPI</div><div class="val">${T['cpi_paid']:.2f}</div></div>
-    <div class="card"><div class="lab">付费率</div><div class="val">{T['payers']/T['inst_af_paid']*100:.1f}%</div></div>
+    <div class="card"><div class="lab">CPI · purchase</div><div class="val">${T.get('cpi_purchase',0):.2f}</div></div>
+    <div class="card"><div class="lab">CPI · install</div><div class="val">${T.get('cpi_install',0):.2f}</div></div>
+    <div class="card"><div class="lab">付费率</div><div class="val">{T.get('pay_rate_unique',0)*100:.1f}%</div></div>
     <div class="card"><div class="lab">累计 ROI（D{curve[-1]['d']}）</div>
       <div class="val {'ok' if curve[-1]['roi']>=1 else 'mid'}">{curve[-1]['roi']*100:.1f}%</div>
 </section>

@@ -91,6 +91,23 @@ if os.path.exists(_f):
         inst_paid_by_day[d] = inst_paid_by_day.get(d, 0) + int(float(r.get('Installs appsflyer') or 0))
 inst_paid = sum(inst_paid_by_day.values())
 
+# 按计划类型拆分安装数（AF 群组报表，自然量剔除）
+inst_beh = collections.Counter()
+_cohort = os.path.join(MAT, 'af_cohort_ad.csv')
+if os.path.exists(_cohort):
+    _rows = list(csv.reader(open(_cohort, encoding='utf-8-sig')))
+    _h = _rows[0]
+    _ii = next(i for i, h in enumerate(_h) if h.startswith('Installs'))
+    _ai = _h.index('Ad'); _ci = _h.index('Campaign')
+    for _r in _rows[1:]:
+        if len(_r) <= max(_ii, _ai, _ci):
+            continue
+        if not (_r[_ai] or '').strip():
+            continue
+        _c = (_r[_ci] or '').lower()
+        _b = 'purchase' if 'purchase' in _c else ('install' if 'install' in _c else 'other')
+        inst_beh[_b] += int(float(_r[_ii] or 0))
+
 
 # ---------- 3. 原始事件：逐日形态 + 广告回收 ----------
 cands = sorted(glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_2026-12-07_*.csv')),
@@ -98,6 +115,7 @@ cands = sorted(glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc
 RAW = cands[-1]
 
 af_payers = collections.defaultdict(set)
+af_payers_ids = set()
 pur = collections.defaultdict(float)      # (date, dn)
 adv = collections.defaultdict(float)
 pur_b = collections.defaultdict(float)    # (beh, date, dn)
@@ -121,7 +139,9 @@ for r in csv.DictReader(open(RAW, encoding='utf-8-sig', newline='')):
     ev = r.get('Event Name')
     if ev == 'af_purchase':
         if (r.get('Media Source') or '') == 'Facebook Ads':
-            af_payers[it].add(r.get('AppsFlyer ID') or r.get('Advertising ID') or '')
+            _uid = r.get('AppsFlyer ID') or r.get('Advertising ID') or ''
+            af_payers[it].add(_uid)
+            af_payers_ids.add(_uid)
         v = (r.get('Event Revenue USD') or '').strip()
         if not v:
             continue
@@ -151,6 +171,7 @@ scale = iap_total / pur_all if pur_all else 1.0
 # 日期序列 = 有花费的 + 有安装的（覆盖到截止日）
 dates = sorted(set(spend_by_day) | set(inst_paid_by_day) | {DATA_TO.isoformat()})
 payers = sum(_payers(d) for d in dates)
+payers_unique = len(af_payers_ids)
 
 # ---------- 4. 组合曲线 ----------
 curve, cum = [], 0.0
@@ -232,6 +253,12 @@ totals = {
     'inst_af_paid': inst_paid, 'payers': payers,
     'pay_rate': round(payers / inst_paid, 4) if inst_paid else 0,
     'cpi_paid': round(spend / inst_paid, 2) if inst_paid else 0,
+    'cpi_purchase': round(behavior_spend.get('purchase', 0) / inst_beh['purchase'], 2) if inst_beh['purchase'] else 0,
+    'cpi_install': round(behavior_spend.get('install', 0) / inst_beh['install'], 2) if inst_beh['install'] else 0,
+    'inst_purchase': inst_beh['purchase'],
+    'inst_install': inst_beh['install'],
+    'payers_unique': payers_unique,
+    'pay_rate_unique': round(payers_unique / inst_paid, 4) if inst_paid else 0,
 }
 
 out = {
