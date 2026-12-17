@@ -24,6 +24,35 @@ if os.path.exists(_st):
         pass
 amap = json.load(open(A, encoding='utf-8')) if os.path.exists(A) else {}
 
+# 留存（AF 官方按素材 + 付费用户近似）
+_RETJ = os.path.join(BASE, 'af_data/material/retention_by_ad.json')
+RET = {}
+if os.path.exists(_RETJ):
+    try:
+        RET = json.load(open(_RETJ, encoding='utf-8')).get('by_ad', {})
+    except Exception:
+        RET = {}
+
+
+def _norm_asset(n):
+    n = (n or '').strip().lower()
+    for ext in ('.mp4', '.mov', '.jpg', '.jpeg', '.png', '.webp'):
+        if n.endswith(ext):
+            n = n[:-len(ext)]
+    return n.replace(' ', '').replace('_', '')
+
+
+for _r in D.get('rows', []):
+    _k = _norm_asset(_r.get('name'))
+    _v = RET.get(_k)
+    if _v:
+        _r['pay_d1'] = _v.get('pay_d1')
+        _r['pay_d3'] = _v.get('pay_d3')
+        _r['pay_d7'] = _v.get('pay_d7')
+        _r['ret_d1'] = _v.get('ret_d1')
+        _r['ret_d3'] = _v.get('ret_d3')
+        _r['ret_d7'] = _v.get('ret_d7')
+
 _meta = D.get('meta', {})
 def _md(x):
     return (x or '')[5:].replace('-', '.')
@@ -242,9 +271,11 @@ button:hover{border-color:var(--ink3)}
 .tblwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:18px;background:#fff;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 #tb{min-width:1030px}
-#tb th,#tb td{padding:9px 6px;white-space:nowrap;font-size:12px}
+#tb th:first-child,#tb td:first-child{position:sticky;left:0;background:inherit;z-index:2}
+#tb thead th:first-child{background:#fff}
+#tb th,#tb td{padding:7px 3px;white-space:nowrap;font-size:11px}
 #tb td.l{white-space:normal}
-#tb .mname{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tb .mname{display:block;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap;
   font-variant-numeric:tabular-nums}
 th{background:#fbfbfd;color:var(--ink3);font-weight:500;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
@@ -470,7 +501,10 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
     <thead><tr>
       <th class="l">素材</th><th class="l">类型</th><th class="l">行为</th>
       <th>花费</th><th title="Meta 报告的安装数">Meta</th><th title="AF 归因安装数">AF</th><th>CPI</th>
-      <th>充值</th><th>广告回收</th><th>总收入</th><th>ROI</th><th>CPM</th><th>CTR</th><th title="LTV = 累计收入 ÷ 第一天(D0)收入">LTV</th>
+      <th>充值</th><th>广告回收</th><th>总收入</th><th>ROI</th>
+      <th title="付过钱的用户，安装后第 1 天仍活跃占比">付费次留 D1</th><th title="付过钱的用户，第 3 天">付费 D3</th><th title="付过钱的用户，第 7 天">付费 D7</th>
+      <th title="该素材全部用户，安装后第 1 天仍活跃占比（AF 官方口径）">次留 D1</th><th title="全部用户，第 3 天">次留 D3</th><th title="全部用户，第 7 天">次留 D7</th>
+      <th>CPM</th><th>CTR</th><th title="LTV = 累计收入 ÷ 第一天(D0)收入">LTV</th>
     </tr></thead>
     <tbody></tbody><tfoot></tfoot>
   </table></div>
@@ -790,6 +824,8 @@ function render(){
     <td>${usd(r.iap,2)}</td><td>${usd(r.adrev,2)}</td>
     <td><b>${usd(r.total_rev,2)}</b></td>
     <td class="${roiCls(r.roi||0)}">${r.roi?roiPct(r.roi):'—'}</td>
+    <td>${pct(r.pay_d1)}</td><td>${pct(r.pay_d3)}</td><td>${pct(r.pay_d7)}</td>
+    <td>${pct(r.ret_d1)}</td><td>${pct(r.ret_d3)}</td><td>${pct(r.ret_d7)}</td>
     <td>${r.cpm?usd(r.cpm,2):'—'}</td><td>${r.ctr?r.ctr.toFixed(2)+'%':'—'}</td>
     <td>${r.d0_rev?(r.total_rev/r.d0_rev).toFixed(2):'—'}</td></tr>`).join('');
   const t=k=>l.reduce((s,r)=>s+(r[k]||0),0);
@@ -802,9 +838,11 @@ function render(){
   tfoot.innerHTML=`<tr><td class="l">合计 ${l.length} 条</td><td></td><td></td>
     <td>${usd(t('spend'),2)}</td><td>${int(t('fb_inst'))}</td><td>${int(t('af_inst'))}</td><td></td>
     <td>${usd(t('iap'),2)}</td><td>${usd(t('adrev'),2)}</td><td>${usd(t('total_rev'),2)}</td>
-    <td>${t('spend')?(t('total_rev')/t('spend')).toFixed(2):'—'}</td><td></td><td></td></tr>`;
+    <td>${t('spend')?(t('total_rev')/t('spend')).toFixed(2):'—'}</td>
+    <td colspan="6" style="text-align:right;color:#86868b">留存按素材单独计算，不做合计</td>
+    <td></td><td></td><td></td></tr>`;
 }
-const keys=['name','kind','behavior','spend','fb_inst','af_inst','cpi','iap','adrev','total_rev','roi','cpm','ctr'];
+const keys=['name','kind','behavior','spend','fb_inst','af_inst','cpi','iap','adrev','total_rev','roi','pay_d1','pay_d3','pay_d7','ret_d1','ret_d3','ret_d7','cpm','ctr','ltv'];
 document.querySelectorAll('#tb thead th').forEach((th,i)=>th.onclick=()=>{
   const k=keys[i]; if(S.k===k)S.d*=-1; else S={k,d:-1}; render();
 });
@@ -813,10 +851,17 @@ document.getElementById('fk').onchange=e=>{FK=e.target.value;render();};
 document.getElementById('fb').onchange=e=>{FB=e.target.value;render();};
 document.getElementById('ord').onchange=e=>{const v=e.target.value;S={k:v,d:v==='cpi'?1:-1};render();};
 document.getElementById('csv').onclick=()=>{
-  const head=['素材','类型','行为','花费','安装Meta','安装AF','CPI','充值','广告回收','总收入','ROI','CPM','CTR','LTV'];
-  const lines=[head.join(',')].concat(rows.map(r=>[`"${r.name}"`,r.kind,r.behavior,r.spend,r.fb_inst,r.af_inst,r.cpi??'',r.iap,r.adrev,r.total_rev,r.roi??'',r.cpm??'',r.ctr??'',(r.d0_rev?(r.total_rev/r.d0_rev).toFixed(2):'')].join(',')));
-  const b=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='千倍素材分析_12.7-12.12.csv';a.click();
+  const head=['素材','类型','行为','花费','安装Meta','安装AF','CPI','充值','广告回收','总收入','ROI',
+              '付费次留D1','付费D3','付费D7','次留D1','次留D3','次留D7','CPM','CTR','LTV'];
+  const nz=v=>v==null?'':v;
+  const lines=[head.join(',')].concat(rows.map(r=>[
+    `"${r.name}"`, r.kind, r.behavior, r.spend, r.fb_inst, r.af_inst, nz(r.cpi),
+    r.iap, r.adrev, r.total_rev, nz(r.roi),
+    nz(r.pay_d1), nz(r.pay_d3), nz(r.pay_d7), nz(r.ret_d1), nz(r.ret_d3), nz(r.ret_d7),
+    nz(r.cpm), nz(r.ctr), (r.d0_rev ? (r.total_rev/r.d0_rev).toFixed(2) : '')
+  ].join(',')));
+  const b=new Blob([String.fromCharCode(0xFEFF)+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='千倍素材分析.csv';a.click();
 };
 tbody.addEventListener('click',e=>{
   const img=e.target.closest('.thumb[data-name]'); if(!img)return;

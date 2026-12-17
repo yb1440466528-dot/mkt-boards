@@ -147,6 +147,8 @@ def main():
                      'agg': COST_AGG, 'raw': COST_RAW})
     save_state(s)
     run([py, 'roi_cohort.py'], '重算 TOP10 的 D0–D8 曲线（含首日预测）')
+    run([py, 'retention_by_ad.py', '--from', INST_FROM, '--to', event_to],
+        '拉素材留存（次留/3留/7留 + 付费用户留存）')
     run([py, 'gen_material_board.py'], '生成看板（含最新剩余次数）')
     run([py, 'build_site.py'], '重新加密并生成预览副本')
     quota_table(s['used'])
