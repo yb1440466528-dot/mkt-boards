@@ -26,11 +26,25 @@ if not cli.exists():
 
 boards = [
     "momo_material_board_2026-12-15.html",
-    "momo_dashboard.html",
+    "qianbei_producer.html",
 ]
 # 静态托管版：隐藏刷新按钮（线上没有本地服务）
 tmp = af / ".tools" / "static_src"
 tmp.mkdir(parents=True, exist_ok=True)
+def _gh_cfg():
+    tok = os.environ.get("GH_PAT", "").strip()
+    if not tok:
+        f = af / "gh_pat.txt"
+        tok = f.read_text(encoding="utf-8").strip() if f.exists() else ""
+    repo = os.environ.get("GH_REPO", "yb1440466528-dot/mkt-boards")
+    return json.dumps({"repo": repo, "wf": "refresh.yml", "token": tok}, ensure_ascii=False)
+
+# 落地页：注入刷新配置（刷新按钮在落地页上）
+idx_src = (src / "index.html").read_text(encoding="utf-8")
+if "window.__GH_REFRESH__={" not in idx_src:
+    idx_src = idx_src.replace("</head>", "<script>window.__GH_REFRESH__=" + _gh_cfg() + ";</script></head>", 1)
+    (tmp / "index.html").write_text(idx_src, encoding="utf-8")
+
 for b in boards:
     srcf = dash / b
     if not srcf.exists():
@@ -47,12 +61,43 @@ for b in boards:
         inject = ("<script>window.__STATIC_DEPLOY__=true;"
                   f"window.__GH_REFRESH__={cfg};</script></head>")
         html = html.replace("</head>", inject, 1)
+    if b == "qianbei_producer.html":
+        # 悬停脚本内联进 HTML，保证线上单文件可用
+        hj = dash / "producer_hover.js"
+        if hj.exists():
+            html = html.replace('<script src="producer_hover.js"></script>',
+                                "<script>\n" + hj.read_text(encoding="utf-8") + "\n</script>")
+    if "momo_material_board" in b:
+        html = html.replace('</head>', '<style>.rfbtn{display:none!important}</style></head>', 1)
+    # 每个看板加一个显眼的「返回」按钮
+    BACK = ('<a class="hermes-back" href="index.html" title="返回看板列表">'
+            '<span class="hb-arrow">←</span> 返回看板</a>'
+            '<style>.hermes-back{position:fixed;left:24px;bottom:24px;z-index:9999;'
+            'display:inline-flex;align-items:center;gap:8px;'
+            'background:#1d1d1f;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;'
+            'padding:13px 20px;min-height:48px;'
+            'font:600 14px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;'
+            'text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);'
+            'transition:transform .14s,background .14s}'
+            '.hermes-back:hover{background:#000;transform:translateY(-2px)}'
+            '.hermes-back:active{transform:translateY(0)}'
+            '.hermes-back .hb-arrow{font-size:16px;line-height:1}'
+            '@media(max-width:640px){.hermes-back{left:14px;bottom:14px;padding:11px 16px;font-size:13px}}'
+            '</style>')
+    if '</body>' in html:
+        html = html.replace('</body>', BACK + '</body>', 1)
     (tmp / b).write_text(html, encoding="utf-8")
     # 预览副本放到 dashboard/ 里（旁边就有 assets/，图片路径才有效；不会被推送）
     if "momo_material_board" in b:
         (dash / "preview_static.html").write_text(html, encoding="utf-8")
 
-inputs = [str(src / "index.html")] + [str(tmp / b) for b in boards if (tmp / b).exists()]
+# 落地页带刷新令牌，只能在本机加密；CI 直接沿用仓库里已加密的那份
+_keep_index = os.environ.get("CI", "").lower() == "true" and (site / "index.html").exists()
+if _keep_index:
+    print("CI 模式：沿用已有 index.html（含刷新令牌），不重新加密")
+    inputs = [str(tmp / b) for b in boards if (tmp / b).exists()]
+else:
+    inputs = [str((tmp / "index.html") if (tmp / "index.html").exists() else (src / "index.html"))] +              [str(tmp / b) for b in boards if (tmp / b).exists()]
 missing = [b for b in boards if not (dash / b).exists()]
 if missing:
     print("跳过不存在的看板：", missing)
@@ -89,7 +134,7 @@ for f in site.glob("*.html"):
 
 # ---- 密文校验：这些明文绝不能出现在 site/*.html ----
 needles = ["千倍返还_TW", "com.prismacloud", "弟子冒险-vid6", "$7,458", "eyJ", "recharge_report",
-           "Total revenue", "fb_hk_grow_streak_18"]
+           "Total revenue", "fb_hk_grow_streak_18", "广告新增", "累计 ROI（至 12-16）"]
 leaks = {}
 for f in sorted(site.glob("*.html")):
     txt = f.read_text(encoding="utf-8", errors="replace")
