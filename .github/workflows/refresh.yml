@@ -38,8 +38,7 @@ jobs:
           cp pipeline/data/* $AF/af_data/material/
           cp -r assets $AF/dashboard/assets
           cp site_src/index.html $AF/site_src/
-          cp .staticrypt.json $AF/.staticrypt.json
-          mkdir -p $AF/site && cp site/index.html $AF/site/index.html   # 保留带刷新令牌的落地页   # 固定盐，保证各页面共享免密
+          cp .staticrypt.json $AF/.staticrypt.json   # 固定盐，保证各页面共享免密
           cp pipeline/producer_hover.js $AF/dashboard/
           cp *.html $AF/site/ || true
 
