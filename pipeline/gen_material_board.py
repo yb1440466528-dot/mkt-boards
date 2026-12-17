@@ -270,10 +270,15 @@ button{cursor:pointer;font-weight:500}
 button:hover{border-color:var(--ink3)}
 .tblwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:18px;background:#fff;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
-#tb{min-width:1030px}
-#tb th:first-child,#tb td:first-child{position:sticky;left:0;background:inherit;z-index:2}
-#tb thead th:first-child{background:#fff}
-#tb th,#tb td{padding:7px 3px;white-space:nowrap;font-size:11px}
+#tb{min-width:1030px;font-variant-numeric:tabular-nums}
+#tb th{text-align:center;white-space:nowrap;line-height:1.3;padding:10px 3px;font-weight:500;color:#6e6e73;background:#fff;border-bottom:1px solid #d2d2d7}
+#tb td{text-align:center;white-space:nowrap;padding:9px 3px;font-size:11px}
+#tb th{font-size:11px}
+#tb th:first-child,#tb td:first-child{text-align:left;position:sticky;left:0;z-index:2;background:#fff}
+#tb thead th:first-child{z-index:3}
+#tb tbody tr:nth-child(even) td,#tb tbody tr:nth-child(even) td:first-child{background:#fbfbfd}
+#tb tbody tr:hover td,#tb tbody tr:hover td:first-child{background:#f2f2f5}
+#tb tfoot td{background:#fafafa;font-weight:600;border-top:1px solid #d2d2d7}
 #tb td.l{white-space:normal}
 #tb .mname{display:block;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap;
@@ -543,7 +548,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 const D = __DATA__, AMAP = __AMAP__;
 const AV = (location.protocol==='http:'||location.protocol==='https:') ? '?v=__AV__' : '';
 const rows = D.rows, T = D.totals, M = D.meta;
-const usd=(n,d=0)=>n===null||n===undefined?'—':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const usd=(n,d=0)=>n===null||n===undefined?'—':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const int=n=>n===null||n===undefined||n===0?'—':Math.round(n).toLocaleString('en-US');
 const pct=n=>n===null||n===undefined?'—':(n*100).toFixed(0)+'%';
 const roiPct=v=>'ROI '+Math.round((v||0)*100)+'%';
