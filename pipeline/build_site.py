@@ -74,6 +74,10 @@ for b in boards:
         # 日期控件（安装窗口 + 数据至）也整个删掉，日期跟着刷新自动走
         html = _re.sub(r'<div class="daterange">[\s\S]*?</div>\s*', '', html, count=1)
         html = html.replace("document.getElementById('dTo')", "(document.getElementById('dTo')||{value:''})")
+        html = html.replace(
+            "const btn=document.getElementById('rfBtn'), rm=document.getElementById('rm');",
+            "const btn=document.getElementById('rfBtn')||{classList:{add(){},remove(){}},style:{},"
+            "set textContent(v){},get textContent(){return ''},set onclick(v){}}, rm=document.getElementById('rm');")
         html = html.replace("const b=document.getElementById('rfBtn');",
                             "const b=document.getElementById('rfBtn')||{classList:{add(){},remove(){}},style:{},"
                             "set textContent(v){},get textContent(){return ''},set onclick(v){}};")
