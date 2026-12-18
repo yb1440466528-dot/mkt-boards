@@ -1,1 +1,1 @@
-{"from": "2026-12-07", "to": "2026-12-18", "groupings": ["Media source", "Date"], "metrics": [{"metric_name": "Installs"}], "metadata": "{\"timezone\": \"UTC\", \"currency\": \"USD\", \"Installs_appsflyer\": {\"cohort-partial?\": false, \"filters\": {}}}"}
+{"from": "2026-12-07", "to": "2026-12-17", "groupings": ["Media source", "Date"], "metrics": [{"metric_name": "Installs"}], "metadata": "{\"timezone\": \"UTC\", \"currency\": \"USD\", \"Installs_appsflyer\": {\"cohort-partial?\": false, \"filters\": {}}}"}
