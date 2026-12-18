@@ -87,8 +87,8 @@ def main():
     INST_TO = event_to          # 安装区间：12.07 ~ 数据截止日
     if event_to < INST_FROM:
         sys.exit(f'数据截止日不能早于安装窗口结束日 {INST_TO}')
-    if event_to > yesterday():
-        sys.exit('数据截止日不能晚于昨天（当天数据不完整）')
+    if event_to > today():
+        sys.exit('数据截止日不能晚于今天')
     tail_from = (datetime.date.fromisoformat(INST_TO) + datetime.timedelta(days=1)).isoformat()
     tail_to = event_to
     s = load_state()
@@ -153,6 +153,8 @@ def main():
     run([py, 'roi_cohort.py'], '重算 TOP10 的 D0–D8 曲线（含首日预测）')
     run([py, 'retention_by_ad.py', '--from', INST_FROM, '--to', event_to],
         '拉素材留存（次留/3留/7留 + 付费用户留存）')
+    run([py, 'build_producer.py'], '重算制作人页数据')
+    run([py, 'gen_producer.py'], '生成制作人页')
     run([py, 'gen_material_board.py'], '生成看板（含最新剩余次数）')
     run([py, 'build_site.py'], '重新加密并生成预览副本')
     quota_table(s['used'])
