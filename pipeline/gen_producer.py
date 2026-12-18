@@ -292,7 +292,7 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
   const svg=document.getElementById('c4');
   const C=D.behavior_curves||{{}};
   if(!svg||!C.install||!C.purchase) return;
-  const W=1000,H=380,pad={{l:56,r:150,t:26,b:40}}, maxD=9, yMax=1.15;
+  const W=1000,H=380,pad={{l:56,r:150,t:26,b:40}}, maxD=Math.max(...Object.values(C).flat().map(p=>p.d)), yMax=1.15;
   const X=d=>pad.l+(d/maxD)*(W-pad.l-pad.r);
   const Y=v=>H-pad.b-(Math.min(v,yMax)/yMax)*(H-pad.t-pad.b);
   for(let v=0;v<=yMax+1e-9;v+=0.25){{
