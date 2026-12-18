@@ -23,6 +23,10 @@ COST_AGG, COST_RAW = 3, 1
 LIM_AGG, LIM_RAW = 24, 12     # 每 app 每天额度
 
 
+def yesterday():
+    return (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+
+
 def today():
     return datetime.date.today().isoformat()
 
@@ -73,7 +77,7 @@ def run(cmd, label):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--to', dest='evto', default=today(),
+    ap.add_argument('--to', dest='evto', default=yesterday(),
                     help='数据截止到哪天（默认今天）')
     ap.add_argument('--dry-run', action='store_true')
     a, _unknown = ap.parse_known_args()
@@ -83,8 +87,8 @@ def main():
     INST_TO = event_to          # 安装区间：12.07 ~ 数据截止日
     if event_to < INST_FROM:
         sys.exit(f'数据截止日不能早于安装窗口结束日 {INST_TO}')
-    if event_to > today():
-        sys.exit('数据截止日不能晚于今天')
+    if event_to > yesterday():
+        sys.exit('数据截止日不能晚于昨天（当天数据不完整）')
     tail_from = (datetime.date.fromisoformat(INST_TO) + datetime.timedelta(days=1)).isoformat()
     tail_to = event_to
     s = load_state()

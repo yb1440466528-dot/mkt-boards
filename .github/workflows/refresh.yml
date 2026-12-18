@@ -55,7 +55,7 @@ jobs:
           TZ: Asia/Shanghai
         run: |
           cd $HOME/appsflyer
-          python refresh_data.py --to "$(date +%F)"
+          python refresh_data.py --to "$(TZ=Asia/Shanghai date -d yesterday +%F)"
           python build_producer.py
           python gen_producer.py
           python build_site.py
