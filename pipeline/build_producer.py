@@ -27,7 +27,7 @@ def _latest_raw_to():
 
 DATA_TO = _latest_raw_to()                 # 数据截止日：跟最新原始导出走
 INST_FROM, INST_TO = '2026-12-07', DATA_TO.isoformat()   # 安装区间：12.07 ~ 截止日
-MAXD = 9
+MAXD = (DATA_TO - datetime.date(2026, 12, 7)).days   # 从首个安装日到数据截止，动态
 
 consts = json.load(open(os.path.join(MAT, 'producer_consts.json'), encoding='utf-8'))
 spend_by_day = consts['spend_by_day']

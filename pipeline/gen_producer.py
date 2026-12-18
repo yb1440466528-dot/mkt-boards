@@ -116,7 +116,7 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
   <h2>逐日明细</h2>
   <p class="lead">上面那张图的具体数字，横向看每天的量、成本、质量。</p>
   <table>
-    <thead><tr><th>安装日</th><th>花费</th><th>广告新增</th><th>CPI</th><th>付费率</th><th>付费设备</th><th>累计 ROI（至 12-16）</th></tr></thead>
+    <thead><tr><th>安装日</th><th>花费</th><th>广告新增</th><th>CPI</th><th>付费率</th><th>付费设备</th><th>累计 ROI（至 {D['meta']['data_to'][5:]}）</th></tr></thead>
     <tbody id="dtab"></tbody>
   </table>
 </section>
