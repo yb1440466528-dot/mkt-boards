@@ -2,7 +2,7 @@
  "meta": {
   "from": "2026-12-07",
   "to": "2026-12-19",
-  "built": "2026-12-20T13:48:37"
+  "built": "2026-12-20T14:10:14"
  },
  "by_ad": {
   "弟子冒险-vid6-网文设定+无限血量成长-jzh-20260812": {
@@ -165,16 +165,6 @@
    "pay_d3": 0.375,
    "pay_d7": 0.375
   },
-  "千倍返还β-方pic33-网文小说封面-wxl-20261112": {
-   "inst": 36,
-   "ret_d1": 0.4444444444444444,
-   "ret_d3": 0.1111111111111111,
-   "ret_d7": 0.05555555555555555,
-   "payers": 8,
-   "pay_d1": 1.0,
-   "pay_d3": 0.25,
-   "pay_d7": 0.125
-  },
   "千倍返还β-方pic6-一拳ai立绘-sy-20261112": {
    "inst": 47,
    "ret_d1": 0.06382978723404255,
@@ -184,6 +174,16 @@
    "pay_d1": 0.3333333333333333,
    "pay_d3": 0.0,
    "pay_d7": 0.0
+  },
+  "千倍返还β-方pic33-网文小说封面-wxl-20261112": {
+   "inst": 36,
+   "ret_d1": 0.4444444444444444,
+   "ret_d3": 0.1111111111111111,
+   "ret_d7": 0.05555555555555555,
+   "payers": 8,
+   "pay_d1": 1.0,
+   "pay_d3": 0.25,
+   "pay_d7": 0.125
   },
   "fbhkgrowhp19": {
    "inst": 30,
@@ -275,6 +275,16 @@
    "pay_d3": 0.4,
    "pay_d7": 0.2
   },
+  "千倍返还β-方pic5-五星ai-sy-20261112": {
+   "inst": 12,
+   "ret_d1": 0.25,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
   "ad05sizenolimitv09": {
    "inst": 13,
    "ret_d1": 0.23076923076923078,
@@ -294,16 +304,6 @@
    "pay_d1": 0.5,
    "pay_d3": 0.0,
    "pay_d7": 0.0
-  },
-  "千倍返还β-方pic5-五星ai-sy-20261112": {
-   "inst": 12,
-   "ret_d1": 0.25,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
   },
   "千倍返还β-方pic8-五星单角色-sy-20261112": {
    "inst": 11,
@@ -325,16 +325,6 @@
    "pay_d3": 0.6666666666666666,
    "pay_d7": 0.6666666666666666
   },
-  "千倍返还β-方pic3-梗图广告-sy-20261112": {
-   "inst": 9,
-   "ret_d1": 0.1111111111111111,
-   "ret_d3": 0.1111111111111111,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
   "13收集弟子": {
    "inst": 13,
    "ret_d1": 0.3076923076923077,
@@ -345,25 +335,15 @@
    "pay_d3": 0.5,
    "pay_d7": 0.0
   },
-  "千倍返还β-方pic24-变小加伤战斗-wx-20261113": {
-   "inst": 15,
-   "ret_d1": 0.13333333333333333,
-   "ret_d3": 0.13333333333333333,
-   "ret_d7": 0.13333333333333333,
-   "payers": 2,
-   "pay_d1": 0.5,
-   "pay_d3": 0.5,
-   "pay_d7": 1.0
-  },
-  "千倍返还β-方pic19-登入送角色钻石福利-wx-20261113": {
-   "inst": 10,
-   "ret_d1": 0.3,
-   "ret_d3": 0.4,
-   "ret_d7": 0.2,
-   "payers": 2,
-   "pay_d1": 0.5,
-   "pay_d3": 1.0,
-   "pay_d7": 1.0
+  "千倍返还β-方pic3-梗图广告-sy-20261112": {
+   "inst": 9,
+   "ret_d1": 0.1111111111111111,
+   "ret_d3": 0.1111111111111111,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
   },
   "千倍返还β-方pic4-五星-sy-20261112": {
    "inst": 9,
@@ -385,6 +365,26 @@
    "pay_d3": null,
    "pay_d7": null
   },
+  "千倍返还β-方pic19-登入送角色钻石福利-wx-20261113": {
+   "inst": 10,
+   "ret_d1": 0.3,
+   "ret_d3": 0.4,
+   "ret_d7": 0.2,
+   "payers": 2,
+   "pay_d1": 0.5,
+   "pay_d3": 1.0,
+   "pay_d7": 1.0
+  },
+  "千倍返还β-方pic24-变小加伤战斗-wx-20261113": {
+   "inst": 15,
+   "ret_d1": 0.13333333333333333,
+   "ret_d3": 0.13333333333333333,
+   "ret_d7": 0.13333333333333333,
+   "payers": 2,
+   "pay_d1": 0.5,
+   "pay_d3": 0.5,
+   "pay_d7": 1.0
+  },
   "千倍返还β-vid11-[b测写实片头]ai爽感战斗-fxl-20261117": {
    "inst": 8,
    "ret_d1": 0.375,
@@ -392,6 +392,26 @@
    "ret_d7": null,
    "payers": 3,
    "pay_d1": 1.0,
+   "pay_d3": 0.0,
+   "pay_d7": 0.0
+  },
+  "08再小也加攻1": {
+   "inst": 13,
+   "ret_d1": 0.15384615384615385,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
+  "千倍返还β-vid10-[b测动画片头]ai爽感战斗-fxl-20261117": {
+   "inst": 7,
+   "ret_d1": 0.42857142857142855,
+   "ret_d3": 0.14285714285714285,
+   "ret_d7": null,
+   "payers": 1,
+   "pay_d1": 0.0,
    "pay_d3": 0.0,
    "pay_d7": 0.0
   },
@@ -415,25 +435,15 @@
    "pay_d3": 0.0,
    "pay_d7": 0.0
   },
-  "千倍返还β-vid10-[b测动画片头]ai爽感战斗-fxl-20261117": {
+  "18普攻提升血量": {
    "inst": 7,
    "ret_d1": 0.42857142857142855,
-   "ret_d3": 0.14285714285714285,
-   "ret_d7": null,
-   "payers": 1,
-   "pay_d1": 0.0,
-   "pay_d3": 0.0,
-   "pay_d7": 0.0
-  },
-  "08再小也加攻1": {
-   "inst": 13,
-   "ret_d1": 0.15384615384615385,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
+   "ret_d3": 0.2857142857142857,
+   "ret_d7": 0.2857142857142857,
+   "payers": 3,
+   "pay_d1": 1.0,
+   "pay_d3": 0.6666666666666666,
+   "pay_d7": 0.3333333333333333
   },
   "千倍返还β-方pic26-恭喜获得一亿钻石-wxl-20261112": {
    "inst": 6,
@@ -445,30 +455,10 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "18普攻提升血量": {
-   "inst": 7,
-   "ret_d1": 0.42857142857142855,
-   "ret_d3": 0.2857142857142857,
-   "ret_d7": 0.2857142857142857,
-   "payers": 3,
-   "pay_d1": 1.0,
-   "pay_d3": 0.6666666666666666,
-   "pay_d7": 0.3333333333333333
-  },
   "千倍返还β-方pic17-角色巨大化台北场景-wx-20261113": {
    "inst": 7,
    "ret_d1": 0.2857142857142857,
    "ret_d3": 0.2857142857142857,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
-  "千倍返还β-方pic12-越小越强-wxl-20261112": {
-   "inst": 4,
-   "ret_d1": 0.25,
-   "ret_d3": null,
    "ret_d7": null,
    "payers": 0,
    "pay_d1": null,
@@ -495,15 +485,25 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "fbhkstartgem10": {
-   "inst": 3,
-   "ret_d1": 0.3333333333333333,
+  "千倍返还β-方pic12-越小越强-wxl-20261112": {
+   "inst": 4,
+   "ret_d1": 0.25,
    "ret_d3": null,
    "ret_d7": null,
-   "payers": 1,
-   "pay_d1": 1.0,
-   "pay_d3": 0.0,
-   "pay_d7": 0.0
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
+  "fbhkstartgem16": {
+   "inst": 3,
+   "ret_d1": null,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
   },
   "06零課金無限放大縮小": {
    "inst": 3,
@@ -525,9 +525,9 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "千倍返还β-vid8-反转福利迭代-zhp-20261113": {
-   "inst": 5,
-   "ret_d1": 0.2,
+  "11以小搏大": {
+   "inst": 3,
+   "ret_d1": 0.3333333333333333,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 0,
@@ -545,9 +545,19 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "11以小搏大": {
+  "fbhkstartgem10": {
    "inst": 3,
    "ret_d1": 0.3333333333333333,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 1,
+   "pay_d1": 1.0,
+   "pay_d3": 0.0,
+   "pay_d7": 0.0
+  },
+  "千倍返还β-vid8-反转福利迭代-zhp-20261113": {
+   "inst": 5,
+   "ret_d1": 0.2,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 0,
@@ -564,26 +574,6 @@
    "pay_d1": 0.0,
    "pay_d3": 0.0,
    "pay_d7": 0.0
-  },
-  "fbhkstartgem16": {
-   "inst": 3,
-   "ret_d1": null,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
-  "千倍返还β-vid2-ai鄙视链单英雄推荐-zhp-20261105": {
-   "inst": 3,
-   "ret_d1": 0.3333333333333333,
-   "ret_d3": null,
-   "ret_d7": 0.3333333333333333,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
   },
   "千倍返还β-方pic20-角色缩小数值-wx-20261113": {
    "inst": 2,
@@ -605,6 +595,26 @@
    "pay_d3": null,
    "pay_d7": null
   },
+  "千倍返还β-方pic28-吸血展示-sy-20261113": {
+   "inst": 3,
+   "ret_d1": 0.3333333333333333,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
+  "千倍返还β-vid2-ai鄙视链单英雄推荐-zhp-20261105": {
+   "inst": 3,
+   "ret_d1": 0.3333333333333333,
+   "ret_d3": null,
+   "ret_d7": 0.3333333333333333,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
   "02無限變大2": {
    "inst": 2,
    "ret_d1": null,
@@ -618,16 +628,6 @@
   "ad05sizenolimitv03": {
    "inst": 2,
    "ret_d1": 0.5,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
-  "千倍返还β-方pic28-吸血展示-sy-20261113": {
-   "inst": 3,
-   "ret_d1": 0.3333333333333333,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 0,
@@ -655,27 +655,7 @@
    "pay_d3": 0.0,
    "pay_d7": 0.0
   },
-  "千倍返还β-方pic23-反伤符文攻略-wx-20261113": {
-   "inst": 1,
-   "ret_d1": 1.0,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
-  "千倍返还β-方pic9-ai真人封面-sy-20261112": {
-   "inst": 1,
-   "ret_d1": null,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
-  "ad06fightbiggerv06": {
+  "fbhkshrinkatk05": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
@@ -695,7 +675,7 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "fbhkshrinkstreak05": {
+  "ad06fightbiggerv06": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
@@ -705,7 +685,7 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "ad06fightbiggerv03": {
+  "千倍返还β-方pic1-福利1亿-sy-20261112": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
@@ -745,7 +725,27 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "fbhkshrinkatk05": {
+  "千倍返还β-方pic23-反伤符文攻略-wx-20261113": {
+   "inst": 1,
+   "ret_d1": 1.0,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
+  "千倍返还β-方pic29-无限变大-sy-20261113": {
+   "inst": 1,
+   "ret_d1": null,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
+  "千倍返还β-方pic9-ai真人封面-sy-20261112": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
@@ -765,7 +765,7 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "千倍返还β-方pic1-福利1亿-sy-20261112": {
+  "ad06fightbiggerv03": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
@@ -775,7 +775,7 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "千倍返还β-方pic29-无限变大-sy-20261113": {
+  "fbhkshrinkstreak05": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
