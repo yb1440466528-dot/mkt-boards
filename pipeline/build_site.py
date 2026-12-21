@@ -28,6 +28,9 @@ boards = [
     "momo_material_board_2026-12-15.html",
     "qianbei_producer.html",
 ]
+
+# 冷冻名单：数据固定在 12-20，刷新时不再重建（保留已加密的线上版本）
+FROZEN = {"momo_material_board_2026-12-15.html", "qianbei_producer.html"}
 # 静态托管版：隐藏刷新按钮（线上没有本地服务）
 tmp = af / ".tools" / "static_src"
 tmp.mkdir(parents=True, exist_ok=True)
@@ -127,9 +130,9 @@ for b in boards:
 _keep_index = os.environ.get("CI", "").lower() == "true" and (site / "index.html").exists()
 if _keep_index:
     print("CI 模式：沿用已有 index.html（含刷新令牌），不重新加密")
-    inputs = [str(tmp / b) for b in boards if (tmp / b).exists()]
+    inputs = [str(tmp / b) for b in boards if (tmp / b).exists() and b not in FROZEN]
 else:
-    inputs = [str((tmp / "index.html") if (tmp / "index.html").exists() else (src / "index.html"))] +              [str(tmp / b) for b in boards if (tmp / b).exists()]
+    inputs = [str((tmp / "index.html") if (tmp / "index.html").exists() else (src / "index.html"))] +              [str(tmp / b) for b in boards if (tmp / b).exists() and b not in FROZEN]
 missing = [b for b in boards if not (dash / b).exists()]
 if missing:
     print("跳过不存在的看板：", missing)
