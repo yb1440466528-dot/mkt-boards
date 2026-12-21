@@ -876,7 +876,7 @@ tbody.addEventListener('click',e=>{
 render();
 
 document.getElementById('foot').innerHTML=`
-<b>口径</b>　花费 / 安装(Meta) 取自素材表（Meta 导出，12.7–12.12）；安装(AF) 与充值取 <b>AF 群组报表</b>（Revenue D0–D9 cumulative，安装日 ${fmtMD(M.inst_from)}–${fmtMD(M.inst_to)}，观察至 ${fmtMD(M.event_to)}）；
+<b>口径</b>　花费 / 安装(Meta) 取自素材表（Meta 花费窗口 ${String(M.spend_window||'').replace(/-/g,'.').replace('~','–')}，之后无花费）；安装(AF) 与充值取 <b>AF 群组报表</b>（Revenue D0–D9 cumulative，安装日 ${fmtMD(M.inst_from)}–${fmtMD(M.inst_to)}，观察至 ${fmtMD(M.event_to)}）；
 广告回收取 AF 原始数据 <code>af_ad_impression</code> 的 Event Value → <code>eventRevenue</code>。总收入 = 充值 + 广告回收，ROI = 总收入 / 花费。<br>
 <b>对照</b>　同窗口若用原始数据 <code>af_purchase</code> 汇总，充值只有 ${usd(T.iap_raw,2)}（安装 ${int(T.inst_raw)}），比群组口径少 ${usd(T.iap-T.iap_raw,2)} —— 所以充值一律以群组报表为准。<br>
 <b>注意</b>　花费只到 ${fmtMD(M.inst_to)}（素材表覆盖范围），之后没有花费数据；充值/广告回收会随观察日继续增长。低花费素材的 ROI 会被单个大额付费用户放大，别当稳定结论。
@@ -914,7 +914,7 @@ const QUOTA = __QUOTA__;
     go.textContent = svcOK ? '开始刷新' : '复制刷新命令';
     const dt = document.getElementById('dTo').value;
     stat.className = 'rm-status';
-    stat.textContent = '将拉取 12.07–12.12 的安装、数据截止 ' + dt + ' 的群组报表与原始数据';
+    stat.textContent = `将拉取 ${fmtMD(M.inst_from)}–${fmtMD(M.inst_to)} 的安装、数据截止 ` + dt + ' 的群组报表与原始数据';
     logEl.classList.remove('on'); logEl.textContent = '';
   };
 
@@ -1028,7 +1028,7 @@ const QUOTA = __QUOTA__;
   b.onclick = ()=>{
     rm.classList.add('on');
     stat.className = 'rm-status';
-    stat.textContent = '将重新拉取 AF 数据（安装窗口 12.07–12.12，数据截止今天），约 1–2 分钟，完成后本页自动更新。';
+    stat.textContent = `将重新拉取 AF 数据（安装窗口 ${fmtMD(M.inst_from)}–${fmtMD(M.inst_to)}，数据截止 ${fmtMD(M.event_to)}），约 1–2 分钟，完成后本页自动更新。`;
     logEl.classList.remove('on'); logEl.textContent = '';
     go.disabled = false; go.textContent = '开始刷新';
   };
