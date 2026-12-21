@@ -6,7 +6,7 @@
   momo_material_board_2026-12-15.html 加密后的素材看板（其余旧看板同批加密）
   assets/…                            素材缩略图/片段（不加密，页面加密后才会拿到路径）
 """
-import json, os, pathlib, re, shutil, subprocess, sys
+import datetime, json, os, pathlib, re, shutil, subprocess, sys
 
 af = pathlib.Path.home() / "appsflyer"
 src = af / "site_src"
@@ -82,6 +82,24 @@ for b in boards:
                             "const b=document.getElementById('rfBtn')||{classList:{add(){},remove(){}},style:{},"
                             "set textContent(v){},get textContent(){return ''},set onclick(v){}};")
         html = html.replace('</head>', '<style>.rfbtn{display:none!important}</style></head>', 1)
+    # 数据更新时间戳（右下角小胶囊，超过 26 小时变黄提醒）
+    _ts = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime('%Y-%m-%d %H:%M')
+    _iso = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%S+08:00')
+    STAMP = ('<div class="hermes-stamp" id="hermesStamp" data-ts="' + _iso + '">'
+             '数据更新于 ' + _ts + '</div>'
+             '<style>.hermes-stamp{position:fixed;right:18px;bottom:18px;z-index:9000;'
+             'background:rgba(255,255,255,.92);color:#6e6e73;border:1px solid #e5e5ea;border-radius:99px;'
+             'padding:7px 14px;font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'
+             'box-shadow:0 2px 10px rgba(0,0,0,.06);backdrop-filter:blur(6px)}'
+             '.hermes-stamp.stale{background:#fff7e6;color:#b26a00;border-color:#ffd591;font-weight:600}'
+             '@media(max-width:640px){.hermes-stamp{right:12px;bottom:12px;font-size:11px;padding:6px 11px}}'
+             '</style>'
+             '<script>(function(){var e=document.getElementById("hermesStamp");if(!e)return;'
+             'var t=new Date(e.dataset.ts).getTime();if(!t)return;var h=(Date.now()-t)/36e5;'
+             'if(h>26){e.classList.add("stale");e.textContent="数据已 " + Math.floor(h) + " 小时未更新，建议点落地页刷新";}})();</script>')
+    if '</body>' in html:
+        html = html.replace('</body>', STAMP + '</body>', 1)
+
     # 每个看板加一个显眼的「返回」按钮
     BACK = ('<a class="hermes-back" href="index.html" title="返回看板列表">'
             '<span class="hb-arrow">←</span> 返回看板</a>'
