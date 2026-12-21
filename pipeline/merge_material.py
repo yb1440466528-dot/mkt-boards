@@ -255,7 +255,7 @@ bundle = dict(
               spend_window=SPEND_WINDOW, spend_match=SPEND_MATCH,
               cohort_window=f'{INST_FROM}~{INST_TO}', inst_from=INST_FROM, inst_to=INST_TO,
               event_to=EVENT_TO, pulled='2026-12-15', currency='USD',
-              source=f'花费/安装(Meta)=素材表（花费窗口 {SPEND_WINDOW}）；安装(AF)与充值=AF 群组报表（cohort D0–D9，安装日 {INST_FROM}~{INST_TO}）；广告回收=AF 原始数据 af_ad_impression eventRevenue',
+              source=f'花费/安装(Meta)=素材表（花费窗口 {SPEND_WINDOW}）；安装(AF)与充值=AF 群组报表（cohort LTV，截至数据截止日的累计充值，安装日 {INST_FROM}~{INST_TO}）；广告回收=AF 原始数据 af_ad_impression eventRevenue',
               raw_rows=len(rows), impressions=sum(imp_n.values())),
     rows=merged,
     daily=[dict(date=d, iap=round(day_iap.get(d, 0), 2), adrev=round(adrev_by_instday.get(d, 0), 2),

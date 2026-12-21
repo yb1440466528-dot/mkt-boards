@@ -106,13 +106,13 @@ def main():
                             f'{APP}_in_app_events_report_{INST_FROM}_{event_to}.csv')
     steps = [
         ([py, 'af_mcp_agg.py', '--from', INST_FROM, '--to', event_to,
-          '--groupings', 'Ad', 'Campaign', '--metrics', 'Installs', 'Revenue:9:cumulative',
+          '--groupings', 'Ad', 'Campaign', '--metrics', 'Installs', 'Revenue:ltv',
           '--out', 'af_data/material/af_cohort_ad.csv'], '拉群组报表（安装日起到截止日）'),
         ([py, 'af_mcp_agg.py', '--from', tail_from, '--to', tail_to,
-          '--groupings', 'Ad', 'Campaign', '--metrics', 'Installs', 'Revenue:9:cumulative',
+          '--groupings', 'Ad', 'Campaign', '--metrics', 'Installs', 'Revenue:ltv',
           '--out', 'af_data/material/af_cohort_ad_tail.csv'], '拉群组报表（窗口外尾段剔除）'),
         ([py, 'af_mcp_agg.py', '--from', INST_FROM, '--to', event_to,
-          '--groupings', 'Date', '--metrics', 'Installs', 'Revenue:9:cumulative',
+          '--groupings', 'Date', '--metrics', 'Installs', 'Revenue:ltv',
           '--out', 'af_data/material/af_cohort_day.csv'], '拉群组报表（按安装日）'),
         ([py, 'af_mcp_agg.py', '--from', INST_FROM, '--to', INST_TO,
           '--groupings', 'Media source', 'Date', '--metrics', 'Installs', '--rows', '300',
