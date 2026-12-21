@@ -4,9 +4,9 @@ name: 刷新看板
 #   1) 每天北京时间 09:00 自动跑一次
 #   2) 其余情况全部手动：Actions 页面点「Run workflow」
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: '0 1 * * *'      # 01:00 UTC = 09:00 北京时间
+  workflow_dispatch:      # 已冻结：定时任务关闭，只有手动才会跑
+  # schedule:
+  #   - cron: '0 1 * * *'   # 01:00 UTC = 09:00 北京时间（2026-12-21 起暂停）
 
 permissions:
   contents: write

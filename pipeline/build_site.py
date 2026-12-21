@@ -85,8 +85,8 @@ for b in boards:
     # 数据更新时间戳（右下角小胶囊，超过 26 小时变黄提醒）
     _ts = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime('%Y-%m-%d %H:%M')
     _iso = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%S+08:00')
-    STAMP = ('<div class="hermes-stamp" id="hermesStamp" data-ts="' + _iso + '">'
-             '数据更新于 ' + _ts + '</div>'
+    STAMP = ('<div class="hermes-stamp" id="hermesStamp" data-ts="' + _iso + '" data-frozen="1">'
+             '数据更新于 ' + _ts + ' · <b>已冻结</b></div>'
              '<style>.hermes-stamp{position:fixed;right:18px;bottom:18px;z-index:9000;'
              'background:rgba(255,255,255,.92);color:#6e6e73;border:1px solid #e5e5ea;border-radius:99px;'
              'padding:7px 14px;font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'
@@ -95,6 +95,7 @@ for b in boards:
              '@media(max-width:640px){.hermes-stamp{right:12px;bottom:12px;font-size:11px;padding:6px 11px}}'
              '</style>'
              '<script>(function(){var e=document.getElementById("hermesStamp");if(!e)return;'
+             'if(e.dataset.frozen==="1"){e.style.color="#1d1d1f";return;}'
              'var t=new Date(e.dataset.ts).getTime();if(!t)return;var h=(Date.now()-t)/36e5;'
              'if(h>26){e.classList.add("stale");e.textContent="数据已 " + Math.floor(h) + " 小时未更新，建议点落地页刷新";}})();</script>')
     if '</body>' in html:
