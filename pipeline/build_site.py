@@ -157,6 +157,24 @@ print(out[-600:])
 if r.returncode != 0:
     sys.exit("加密失败")
 
+# 记住密码：默认勾选 + 中文标签 + 放大点击区（对已冻结的页面也只改外壳，不动内容）
+_REM_CSS = ('<style>.staticrypt-remember{font-size:13.5px!important;color:#1d1d1f!important;'
+            'gap:8px;display:flex;align-items:center;margin:2px 0 14px}'
+            '.staticrypt-remember input{width:16px!important;height:16px!important;accent-color:#0071e3;margin:0}'
+            '</style>')
+_n = 0
+for _f in sorted(site.glob("*.html")):
+    _t = _f.read_text(encoding="utf-8")
+    _o = _t
+    _t = _t.replace('type="checkbox" name="remember" />', 'type="checkbox" name="remember" checked />')
+    _t = _t.replace("Remember me", "记住密码 · 30 天内免密")
+    if _REM_CSS not in _t and "</head>" in _t:
+        _t = _t.replace("</head>", _REM_CSS + "</head>", 1)
+    if _t != _o:
+        _f.write_text(_t, encoding="utf-8")
+        _n += 1
+print("记住密码已应用页面数：", _n)
+
 # 素材目录（图片/片段本身不加密；数据在 HTML 里）
 dst_assets = site / "assets"
 if dst_assets.exists():
