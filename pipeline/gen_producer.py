@@ -334,6 +334,8 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
 <script src="producer_hover.js"></script>
 </body></html>"""
 
+_hover = open(os.path.join(BASE, 'dashboard/producer_hover.js'), encoding='utf-8').read()
+html = html.replace('<script src="producer_hover.js"></script>', '<script>\n' + _hover + '\n</script>')
 open(OUT, 'w', encoding='utf-8').write(html)
-print('WROTE', OUT, len(html), 'bytes')
+print('WROTE', OUT, len(html), 'bytes', '| 悬停脚本已内联:', 'mousemove' in html)
 print('回本日:', payback, '| ARPU', D.get('arpu'), '| ARPPU', D.get('arppu'))

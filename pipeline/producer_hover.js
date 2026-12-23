@@ -6,6 +6,7 @@
   const usd = n => '$' + Math.round(n).toLocaleString('en-US');
   const tip = document.getElementById('tip');
   if (!window.D || !tip) return;
+  tip.style.transition = 'none';   // 悬停即时显示，不依赖过渡动画
 
   function attach(id, opts) {
     const svg = document.getElementById(id);
