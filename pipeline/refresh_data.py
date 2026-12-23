@@ -16,7 +16,7 @@ import argparse, json, os, subprocess, sys, datetime, glob
 BASE = os.path.expanduser('~/appsflyer')
 STATE = os.path.join(BASE, 'af_data/refresh_state.json')
 APP = 'com.prismacloud.momo.tc'
-INST_FROM = '2026-12-07'      # 安装 cohort 起点：跟素材表一致，写死
+INST_FROM = os.environ.get('CF_INST_FROM', '2026-12-07')   # 安装 cohort 起点（可用环境变量切换轮次）
 INST_TO = None                # 安装 cohort 终点：跟随数据截止日（下面赋值）
 MAX_PER_DAY = 3
 COST_AGG, COST_RAW = 3, 1
@@ -84,7 +84,7 @@ def main():
     dry = a.dry_run
     event_to = a.evto
     global INST_TO
-    INST_TO = event_to          # 安装区间：12.07 ~ 数据截止日
+    INST_TO = os.environ.get('CF_INST_TO') or event_to   # 安装区间终点：可固定（投放已结束的轮次）
     if event_to < INST_FROM:
         sys.exit(f'数据截止日不能早于安装窗口结束日 {INST_TO}')
     if event_to > today():

@@ -53,11 +53,18 @@ jobs:
           APPSFLYER_TOKEN: ${{ secrets.APPSFLYER_TOKEN }}
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
           TZ: Asia/Shanghai
+          # 第二轮投放：安装窗口固定 12.21–12.22，数据（收入）跟昨天的截止日滚动
+          CF_INST_FROM: '2026-12-21'
+          CF_INST_TO: '2026-12-22'
+          CF_SUFFIX: ' · 第二轮'
+          CF_OUT_PD: 'dashboard/qianbei_producer_1221.html'
+          CF_OUT_MB: 'dashboard/momo_material_board_2026-12-21.html'
         run: |
           cd $HOME/appsflyer
           python refresh_data.py --to "$(TZ=Asia/Shanghai date -d yesterday +%F)"
           python build_producer.py
           python gen_producer.py
+          python gen_material_board.py
           python build_site.py
 
       - name: 回写产物到仓库

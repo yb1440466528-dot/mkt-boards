@@ -29,7 +29,8 @@ def _latest_raw_to():
 
 
 DATA_TO = _latest_raw_to()                 # 数据截止日：跟最新原始导出走
-INST_FROM, INST_TO = _FR, DATA_TO.isoformat()   # 安装区间：起点 ~ 截止日
+INST_FROM = _FR
+INST_TO = os.environ.get('CF_INST_TO') or DATA_TO.isoformat()   # 安装区间：起点 ~ 终点（可固定）
 MAXD = (DATA_TO - datetime.date.fromisoformat(os.environ.get('CF_INST_FROM', '2026-12-07'))).days   # 从首个安装日到数据截止，动态
 
 consts = json.load(open(os.path.join(MAT, 'producer_consts.json'), encoding='utf-8'))
