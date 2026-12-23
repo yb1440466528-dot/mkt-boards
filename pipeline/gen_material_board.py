@@ -143,8 +143,9 @@ a{color:var(--blue);text-decoration:none}
 .kpis span{display:block;font-size:12px;color:var(--ink2);margin-top:5px}
 
 .h1s{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 24px;font-weight:700}
-.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.card4{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+.cards4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.cards4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card4{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px;
   box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .card4 .lab{font-size:12.5px;color:var(--ink2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .card4 .lab i{width:8px;height:8px;border-radius:3px;display:inline-block}
@@ -522,7 +523,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 <div class="rm" id="rm">
   <div class="rm-box">
     <h3>刷新数据</h3>
-    <p>安装窗口 <b>12.07–__FMT_TO__</b>（跟着数据截止日走，每天自动延长）。在导航栏选「数据至」，AF 的群组报表和原始数据都会拉到那一天，再重算看板。每次刷新消耗 AF 报告额度，已按额度上限约 38% 设了每日次数保护。</p>
+    <p>安装窗口 <b>__FMT_WIN__</b>（跟着数据截止日走，每天自动延长）。在导航栏选「数据至」，AF 的群组报表和原始数据都会拉到那一天，再重算看板。每次刷新消耗 AF 报告额度，已按额度上限约 38% 设了每日次数保护。</p>
     <div class="rm-q" id="rmQ"></div>
     <div class="rm-status" id="rmStatus"></div>
     <div class="rm-log" id="rmLog"></div>
@@ -546,7 +547,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 </div>
 
 <script>
-const D = __DATA__, AMAP = __AMAP__;
+const D = __DATA__, AMAP = __AMAP__, PD = __PD__;
 const AV = (location.protocol==='http:'||location.protocol==='https:') ? '?v=__AV__' : '';
 const rows = D.rows, T = D.totals, M = D.meta;
 const usd=(n,d=0)=>n===null||n===undefined?'—':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -556,7 +557,7 @@ const roiPct=v=>'ROI '+Math.round((v||0)*100)+'%';
 const fmtMD=v=>String(v||'').slice(5).replace('-','.');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// 首屏四张卡：花费 / 充值回收 / 广告回收 / ROI
+// 首屏卡片：与「海外测试复盘」完全同一口径（8 项）
 (function(){
   const spend=T.spend||1, r=T.roi, ok=r>=1;
   const gap=Math.max(spend-T.total,0);
@@ -564,12 +565,18 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
   const organicInst=Math.max(0,(T.af_inst||0)-paidInst);
   const iapPaid=rows.filter(x=>x.name&&x.spend>0).reduce((a,b)=>a+(b.iap||0),0);
   const iapOrg=Math.max(0,(T.iap||0)-iapPaid);
+  const pt=(PD&&PD.totals)||{};
+  const instPaid=pt.inst_af_paid!=null?pt.inst_af_paid:paidInst;
+  const cpiP=pt.cpi_purchase!=null?pt.cpi_purchase:(spend/(instPaid||1));
+  const cpiI=pt.cpi_install||0;
+  const payRate=pt.pay_rate_unique!=null?pt.pay_rate_unique:null;
+  const maxD=(PD&&PD.meta&&PD.meta.max_d)!=null?PD.meta.max_d:(M.max_d||0);
   document.getElementById('score').innerHTML=`
     <div class="cards4">
       <div class="card4">
-        <div class="lab"><i class="ph"></i>花费（USD）</div>
+        <div class="lab"><i class="ph"></i>总花费</div>
         <div class="val">${usd(spend)}</div>
-        <div class="sub">付费安装 ${int(paidInst)} · CPI $${(spend/paidInst).toFixed(2)}${organicInst>0?'（另有自然量 '+int(organicInst)+'）':''}</div>
+        <div class="sub">付费安装 ${int(instPaid)} · CPI $${Number(cpiP).toFixed(2)}${organicInst>0?'（另有自然量 '+int(organicInst)+'）':''}</div>
       </div>
       <div class="card4">
         <div class="lab"><i style="background:#0071e3"></i>充值回收</div>
@@ -582,8 +589,28 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
         <div class="sub">占总回收 ${(T.adrev/T.total*100).toFixed(0)}%</div>
       </div>
       <div class="card4">
-        <div class="lab"><i class="ph"></i>ROI（收入/花费）</div>
-        <div class="val ${r>=1?'ok':(r>=0.5?'mid':'warn')}">${(Math.floor(r*1000)/10).toFixed(1).replace('.0','')}%</div>
+        <div class="lab"><i class="ph"></i>广告新增（AF）</div>
+        <div class="val">${int(instPaid)}</div>
+        <div class="sub">付费安装（AF 归因）</div>
+      </div>
+      <div class="card4">
+        <div class="lab"><i class="ph"></i>CPI · purchase</div>
+        <div class="val">$${Number(cpiP).toFixed(2)}</div>
+        <div class="sub">付费安装口径</div>
+      </div>
+      <div class="card4">
+        <div class="lab"><i class="ph"></i>CPI · install</div>
+        <div class="val">${cpiI?'$'+Number(cpiI).toFixed(2):'—'}</div>
+        <div class="sub">${cpiI?'install 计划':'本轮无 install 计划'}</div>
+      </div>
+      <div class="card4">
+        <div class="lab"><i class="ph"></i>付费率</div>
+        <div class="val">${payRate!=null?(payRate*100).toFixed(1)+'%':'—'}</div>
+        <div class="sub">付费用户 ÷ 付费安装</div>
+      </div>
+      <div class="card4">
+        <div class="lab"><i class="ph"></i>累计 ROI（D${maxD}）</div>
+        <div class="val ${r>=1?'ok':(r>=0.5?'mid':'warn')}">${(r*100).toFixed(1)}%</div>
         <div class="sub">${ok?'已回本 +'+usd(T.total-spend):'未回收 '+usd(gap)}</div>
       </div>
     </div>`;
@@ -604,20 +631,28 @@ function incomeBars(host, groups){
   const iw=W-PL-PR, maxV=Math.max(...groups.map(g=>g.iap+g.adrev))||1;
   const s=svg(W,H);
   groups.forEach((g,i)=>{
-    const y=PT+i*rowH, w1=iw*g.iap/maxV, w2=iw*g.adrev/maxV;
-    const tot=(g.iap+g.adrev)||1;
-    const pI=Math.round(g.iap/tot*100), pA=100-pI;
+    const y=PT+i*rowH;
+    const v1=(g.iap||0), v2=(g.adrev||0);
+    const w1=iw*v1/maxV, w2=iw*v2/maxV;
+    const tot=(v1+v2)||1;
     s.appendChild(el('text',{x:0,y:y+28,fill:'#1d1d1f','font-size':14,'font-weight':600})).textContent=g.label;
+    if(!(g.spend>0)){
+      s.appendChild(el('rect',{x:PL,y:y+10,width:iw,height:22,rx:11,fill:'#f5f5f7'}));
+      s.appendChild(el('text',{x:PL+12,y:y+26,fill:'#86868b','font-size':12})).textContent='本轮未投放';
+      s.appendChild(el('text',{x:W-2,y:y+26,fill:'#86868b','font-size':15,'font-weight':700,'text-anchor':'end'})).textContent='—';
+      return;
+    }
     s.appendChild(el('rect',{x:PL,y:y+10,width:iw,height:22,rx:11,fill:'#f5f5f7'}));
     s.appendChild(el('rect',{x:PL,y:y+10,width:Math.max(w1,2),height:22,rx:11,fill:'#0071e3'}));
     s.appendChild(el('rect',{x:PL+w1,y:y+10,width:Math.max(w2,2),height:22,rx:11,fill:'#34c759'}));
-    s.appendChild(el('text',{x:W-2,y:y+26,fill:roi(g)>=1?'#1d9d5a':(roi(g)>=0.5?'#c77700':'#d0342c'),'font-size':15,'font-weight':700,'text-anchor':'end'})).textContent=roiPct(roi(g));
+    const rr=roi(g);
+    s.appendChild(el('text',{x:W-2,y:y+26,fill:rr>=1?'#1d9d5a':(rr>=0.5?'#c77700':'#d0342c'),'font-size':15,'font-weight':700,'text-anchor':'end'})).textContent=isFinite(rr)?roiPct(rr):'—';
     // 收入构成写清楚：金额 + 占比
     const tx=el('text',{x:PL,y:y+52,'font-size':12,'font-weight':600});
     const t1=el('tspan',{fill:'#0071e3'});
-    t1.textContent='充值 $'+Math.round(g.iap).toLocaleString();
+    t1.textContent='充值 $'+Math.round(v1).toLocaleString();
     const t2=el('tspan',{fill:'#34c759',dx:12});
-    t2.textContent='广告 $'+Math.round(g.adrev).toLocaleString();
+    t2.textContent='广告 $'+Math.round(v2).toLocaleString();
     const t3=el('tspan',{fill:'#86868b',dx:12,'font-weight':400});
     t3.textContent='合计 $'+Math.round(tot).toLocaleString();
     tx.appendChild(t1);tx.appendChild(t2);tx.appendChild(t3);
@@ -1346,6 +1381,13 @@ except Exception:
     TREND = {}
 
 try:
+    PDJ = json.load(open(os.path.join(BASE, 'af_data/material/producer_data.json'), encoding='utf-8'))
+    if not isinstance(PDJ, dict) or 'totals' not in PDJ:
+        PDJ = {}
+except Exception:
+    PDJ = {}
+
+try:
     TREND10 = json.load(open(os.path.join(BASE, 'af_data/material/roi_cohort_top10.json'), encoding='utf-8'))
 except Exception:
     TREND10 = {}
@@ -1358,7 +1400,7 @@ _m1 = f"{_mult[1]:.2f}" if len(_mult) > 1 else '—'
 _m2 = f"{_mult[2]:.2f}" if len(_mult) > 2 else '—'
 _m8 = f"{_mult[8]:.2f}" if len(_mult) > 8 else '—'
 
-html = (HTML.replace('__DATA__', json.dumps(D, ensure_ascii=False))
+html = (HTML.replace('__PD__', json.dumps(PDJ, ensure_ascii=False)).replace('__DATA__', json.dumps(D, ensure_ascii=False))
             .replace('__TREND__', json.dumps(TREND, ensure_ascii=False))
             .replace('__COHORT10__', json.dumps(TREND10, ensure_ascii=False))
             .replace('{SUF}', SUF).replace('__FMT_WIN__', FMT_WIN).replace('__FMT_TO__', FMT_TO)
