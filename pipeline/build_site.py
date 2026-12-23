@@ -190,9 +190,10 @@ if leaks:
     sys.exit("有明文泄露，停止发布")
 print("✓ 无明文泄露")
 
-# 源文件对照（证明校验有意义）
-src_txt = (dash / "momo_material_board_2026-12-15.html").read_text(encoding="utf-8", errors="replace")
-print("源明文命中（应 >0）：", [n for n in needles if n in src_txt])
+# 源文件对照（证明校验有意义）——只取当前存在的看板，冻结或缺文件时跳过
+_srcf = next((dash / b for b in boards if (dash / b).exists()), None)
+src_txt = _srcf.read_text(encoding="utf-8", errors="replace") if _srcf else ""
+print("源明文命中（应 >0）：", [n for n in needles if n in src_txt], "| 对照源:", _srcf.name if _srcf else "无")
 
 print("\n== 产物 ==")
 total = 0
