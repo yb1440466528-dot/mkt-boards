@@ -5,7 +5,8 @@ import json, os
 BASE = os.path.expanduser('~/appsflyer')
 J = os.path.join(BASE, 'af_data/material/material_analysis.json')
 A = os.path.join(BASE, 'af_data/material/asset_map.json')
-OUT = os.path.join(BASE, 'dashboard/momo_material_board_2026-12-15.html')
+OUT = os.path.join(BASE, os.environ.get('CF_OUT_MB', 'dashboard/momo_material_board_2026-12-15.html'))
+SUF = os.environ.get('CF_SUFFIX', '')
 
 D = json.load(open(J, encoding='utf-8'))
 _thumbs = os.path.join(BASE, 'dashboard/assets/thumb')
@@ -62,7 +63,7 @@ FMT_TO = _md(_meta.get('event_to'))
 HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>千倍返還 · 素材效果复盘</title>
+<title>千倍返還 · 素材效果复盘{SUF}</title>
 <style>
 :root{
   --bg:#fff; --bg-alt:#f5f5f7; --ink:#1d1d1f; --ink2:#6e6e73; --ink3:#86868b;
@@ -386,7 +387,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 </style></head><body>
 
 <nav class="nav"><div class="nav-in">
-  <div class="brand">千倍返還 <span>· 素材效果复盘</span></div>
+  <div class="brand">千倍返還 <span>· 素材效果复盘{SUF}</span></div>
   <div class="navlinks">
     <a href="#overview" class="on">概览</a><a href="#types">类型对比</a><a href="#wall">素材墙</a><a href="#rank">排行</a><a href="#detail">明细</a>
   </div>
@@ -1360,7 +1361,7 @@ _m8 = f"{_mult[8]:.2f}" if len(_mult) > 8 else '—'
 html = (HTML.replace('__DATA__', json.dumps(D, ensure_ascii=False))
             .replace('__TREND__', json.dumps(TREND, ensure_ascii=False))
             .replace('__COHORT10__', json.dumps(TREND10, ensure_ascii=False))
-            .replace('__FMT_WIN__', FMT_WIN).replace('__FMT_TO__', FMT_TO)
+            .replace('{SUF}', SUF).replace('__FMT_WIN__', FMT_WIN).replace('__FMT_TO__', FMT_TO)
             .replace('__CAL_A__', _calA).replace('__CAL_B__', _calB)
             .replace('__MULT_D1__', _m1).replace('__MULT_D2__', _m2).replace('__MULT_D8__', _m8).replace('__MAXD__', str(TREND10.get('meta',{}).get('max_d', 8)))
             .replace('__AMAP__', json.dumps(amap, ensure_ascii=False))

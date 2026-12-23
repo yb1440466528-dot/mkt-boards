@@ -14,8 +14,11 @@ import csv, json, os, glob, collections, datetime
 BASE = os.path.expanduser('~/appsflyer')
 MAT = os.path.join(BASE, 'af_data/material')
 OUT = os.path.join(MAT, 'producer_data.json')
+_FR = os.environ.get('CF_INST_FROM', '2026-12-07')
+
+
 def _latest_raw_to():
-    _c = sorted(glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_2026-12-07_*.csv')),
+    _c = sorted(glob.glob(os.path.join(BASE, f'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_{_FR}_*.csv')),
                 key=os.path.getmtime)
     if _c:
         try:
@@ -26,8 +29,8 @@ def _latest_raw_to():
 
 
 DATA_TO = _latest_raw_to()                 # 数据截止日：跟最新原始导出走
-INST_FROM, INST_TO = '2026-12-07', DATA_TO.isoformat()   # 安装区间：12.07 ~ 截止日
-MAXD = (DATA_TO - datetime.date(2026, 12, 7)).days   # 从首个安装日到数据截止，动态
+INST_FROM, INST_TO = _FR, DATA_TO.isoformat()   # 安装区间：起点 ~ 截止日
+MAXD = (DATA_TO - datetime.date.fromisoformat(os.environ.get('CF_INST_FROM', '2026-12-07'))).days   # 从首个安装日到数据截止，动态
 
 consts = json.load(open(os.path.join(MAT, 'producer_consts.json'), encoding='utf-8'))
 spend_by_day = consts['spend_by_day']
@@ -110,7 +113,7 @@ if os.path.exists(_cohort):
 
 
 # ---------- 3. 原始事件：逐日形态 + 广告回收 ----------
-cands = sorted(glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_2026-12-07_*.csv')),
+cands = sorted(glob.glob(os.path.join(BASE, f'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_{INST_FROM}_*.csv')),
                key=os.path.getmtime)
 RAW = cands[-1]
 
@@ -280,6 +283,9 @@ json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 print('花费 %.2f · 充值 %.2f · 广告 %.2f · ROI %.2f%% · 付费安装 %d'
       % (spend, iap_total, adv_total, (iap_total + adv_total) / spend * 100, inst_paid))
-print('purchase %.2f%%  install %.2f%%'
-      % (beh_curves['purchase'][-1]['roi'] * 100, beh_curves['install'][-1]['roi'] * 100))
+_p = beh_curves.get('purchase') or []
+_i = beh_curves.get('install') or []
+print('purchase %s  install %s'
+      % (('%.2f%%' % (_p[-1]['roi'] * 100)) if _p else '—',
+         ('%.2f%%' % (_i[-1]['roi'] * 100)) if _i else '—'))
 print('cohort:', [(c['date'], 'D%d' % c['max_day'], round(c['roi'][-1] * 100)) for c in cohorts])

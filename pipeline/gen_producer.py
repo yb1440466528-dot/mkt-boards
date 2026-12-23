@@ -4,7 +4,8 @@ import json, os
 
 BASE = os.path.expanduser('~/appsflyer')
 D = json.load(open(os.path.join(BASE, 'af_data/material/producer_data.json'), encoding='utf-8'))
-OUT = os.path.join(BASE, 'dashboard/qianbei_producer.html')
+OUT = os.path.join(BASE, os.environ.get('CF_OUT_PD', 'dashboard/qianbei_producer.html'))
+SUF = os.environ.get('CF_SUFFIX', '')
 
 T = D['totals']
 curve = D['curveB']
@@ -26,7 +27,7 @@ D['payback_day'] = payback
 html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>千倍返還 · 海外测试复盘</title>
+<title>千倍返還 · 海外测试复盘{SUF}</title>
 <style>
 :root{{--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#86868b;--line:#e5e5ea;--bg:#fff;--soft:#f5f5f7;
 --blue:#0071e3;--green:#1d9d5a;--orange:#c77700;--red:#d0342c}}
@@ -71,7 +72,7 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
 <div class="wrap">
 <header>
   <div class="brand">千倍返還 · 弟子冒險我變強 ｜ com.prismacloud.momo.tc</div>
-  <h1>海外测试复盘</h1>
+  <h1>海外测试复盘{SUF}</h1>
   <div class="sub">港澳台 · Facebook Ads · 安装 {D['meta']['inst_from'][5:].replace('-','.')}–{D['meta']['inst_to'][5:].replace('-','.')} · 数据截至 {D['meta']['data_to'][5:].replace('-','.')} · 花费 ${T['spend']:,.0f}</div>
 </header>
 
@@ -82,7 +83,7 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
     <div class="card"><div class="lab">广告回收</div><div class="val">${T['adrev']:,.0f}</div></div>
     <div class="card"><div class="lab">广告新增（AF）</div><div class="val">{T['inst_af_paid']:,}</div></div>
     <div class="card"><div class="lab">CPI · purchase</div><div class="val">${T.get('cpi_purchase',0):.2f}</div></div>
-    <div class="card"><div class="lab">CPI · install</div><div class="val">${T.get('cpi_install',0):.2f}</div></div>
+    <div class="card"><div class="lab">CPI · install</div><div class="val">{('$%.2f' % T['cpi_install']) if T.get('inst_install') else '—'}</div></div>
     <div class="card"><div class="lab">付费率</div><div class="val">{T.get('pay_rate_unique',0)*100:.1f}%</div></div>
     <div class="card"><div class="lab">累计 ROI（D{curve[-1]['d']}）</div>
       <div class="val {'ok' if curve[-1]['roi']>=1 else 'mid'}">{curve[-1]['roi']*100:.1f}%</div>
@@ -127,7 +128,7 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
   <svg id="c4" viewBox="0 0 1000 380" preserveAspectRatio="none"></svg>
 </section>
 
-<footer>数据来源：FB 后台（千倍日报1215.xlsx）＋ AppsFlyer API（安装 / 注册 / 充值）　｜　千倍返還 · 海外测试复盘　｜　生成于 2026-12-16</footer>
+<footer>数据来源：FB 后台（千倍日报1215.xlsx）＋ AppsFlyer API（安装 / 注册 / 充值）　｜　千倍返還 · 海外测试复盘　｜　生成于 {D['meta']['data_to']}</footer>
 </div>
 
 <div class="tip" id="tip"></div>

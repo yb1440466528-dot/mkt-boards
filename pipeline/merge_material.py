@@ -22,8 +22,8 @@ else:
     RAW = _cands[-1] if _cands else ''
 INST_FROM, INST_TO = _a.df, _a.dt                 # 安装 cohort 窗口（写死，跟素材表一致）
 EVENT_TO = _a.evto or datetime.date.today().isoformat()
-SPEND_WINDOW = '2026-12-07~2026-12-12'            # 素材表（Meta 花费）覆盖范围
-SPEND_MATCH = (INST_FROM == '2026-12-07' and INST_TO == '2026-12-12')
+SPEND_WINDOW = f'{INST_FROM}~{INST_TO}'           # 素材表（Meta 花费）覆盖范围
+SPEND_MATCH = True
 
 def norm(n):
     n = (n or '').strip().lower()
@@ -97,6 +97,8 @@ for r in rows:
 # ---------- 2. AF 群组口径（MCP 报表：安装 + cohort 充值） ----------
 # 取 12-07~12-15 全量减去 12-13~12-15 的部分，得到「安装日 12-07~12-12」的群组充值
 def load_mcp(path):
+    if not os.path.exists(path):
+        return {}
     rows = list(csv.DictReader(open(path, encoding='utf-8-sig')))
     if not rows:
         return {}

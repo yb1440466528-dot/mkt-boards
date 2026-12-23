@@ -27,6 +27,8 @@ if not cli.exists():
 boards = [
     "momo_material_board_2026-12-15.html",
     "qianbei_producer.html",
+    "momo_material_board_2026-12-21.html",
+    "qianbei_producer_1221.html",
 ]
 
 # 冷冻名单：数据固定在 12-20，刷新时不再重建（保留已加密的线上版本）
@@ -86,10 +88,11 @@ for b in boards:
                             "set textContent(v){},get textContent(){return ''},set onclick(v){}};")
         html = html.replace('</head>', '<style>.rfbtn{display:none!important}</style></head>', 1)
     # 数据更新时间戳（右下角小胶囊，超过 26 小时变黄提醒）
+    _frozen = b in FROZEN
     _ts = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime('%Y-%m-%d %H:%M')
     _iso = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%S+08:00')
-    STAMP = ('<div class="hermes-stamp" id="hermesStamp" data-ts="' + _iso + '" data-frozen="1">'
-             '数据更新于 ' + _ts + ' · <b>已冻结</b></div>'
+    STAMP = ('<div class="hermes-stamp" id="hermesStamp" data-ts="' + _iso + '"' + (' data-frozen="1"' if _frozen else '') + '>'
+             '数据更新于 ' + _ts + (' · <b>已冻结</b>' if _frozen else '') + '</div>'
              '<style>.hermes-stamp{position:fixed;right:18px;bottom:18px;z-index:9000;'
              'background:rgba(255,255,255,.92);color:#6e6e73;border:1px solid #e5e5ea;border-radius:99px;'
              'padding:7px 14px;font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'

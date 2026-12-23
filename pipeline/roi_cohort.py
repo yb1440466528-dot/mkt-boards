@@ -12,11 +12,11 @@ import csv, json, os, collections, datetime, argparse
 
 BASE = os.path.expanduser('~/appsflyer')
 import glob as _glob
-_c = sorted(_glob.glob(os.path.join(BASE, 'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_2026-12-07_*.csv')),
+INST_FROM = os.environ.get('CF_INST_FROM', '2026-12-07')
+_c = sorted(_glob.glob(os.path.join(BASE, f'af_data/raw/com.prismacloud.momo.tc_in_app_events_report_{INST_FROM}_*.csv')),
             key=os.path.getmtime)
 RAW = _c[-1] if _c else ''
 _raw_to = os.path.basename(RAW).rsplit('_', 1)[-1].replace('.csv', '') if RAW else '2026-12-15'
-INST_FROM = '2026-12-07'
 INST_TO = _raw_to          # 安装区间：12.07 ~ 数据截止日
 EVENT_TO = _raw_to
 ANA = os.path.join(BASE, 'af_data/material/material_analysis.json')
