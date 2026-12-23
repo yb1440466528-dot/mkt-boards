@@ -1,8 +1,8 @@
 {
  "meta": {
   "from": "2026-12-21",
-  "to": "2026-12-22",
-  "built": "2026-12-23T13:21:38"
+  "to": "2026-12-23",
+  "built": "2026-12-23T13:27:05"
  },
  "by_ad": {
   "弟子冒险-vid6-网文设定+无限血量成长-jzh-20260812": {
@@ -11,17 +11,17 @@
    "ret_d3": null,
    "ret_d7": null,
    "payers": 23,
-   "pay_d1": 0.6956521739130435,
+   "pay_d1": 0.7391304347826086,
    "pay_d3": null,
    "pay_d7": null
   },
   "千倍返还β-方pic22-fb伪聊天福利-wx-20261113": {
-   "inst": 68,
-   "ret_d1": 0.35294117647058826,
+   "inst": 69,
+   "ret_d1": 0.34782608695652173,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 13,
-   "pay_d1": 0.38461538461538464,
+   "pay_d1": 0.6153846153846154,
    "pay_d3": null,
    "pay_d7": null
   },
@@ -30,8 +30,8 @@
    "ret_d1": 0.2653061224489796,
    "ret_d3": null,
    "ret_d7": null,
-   "payers": 7,
-   "pay_d1": 0.42857142857142855,
+   "payers": 8,
+   "pay_d1": 0.625,
    "pay_d3": null,
    "pay_d7": null
   },
@@ -41,7 +41,7 @@
    "ret_d3": null,
    "ret_d7": null,
    "payers": 8,
-   "pay_d1": 0.0,
+   "pay_d1": 0.125,
    "pay_d3": null,
    "pay_d7": null
   },
@@ -61,7 +61,7 @@
    "ret_d3": null,
    "ret_d7": null,
    "payers": 4,
-   "pay_d1": 0.25,
+   "pay_d1": 0.5,
    "pay_d3": null,
    "pay_d7": null
   },
@@ -71,17 +71,17 @@
    "ret_d3": null,
    "ret_d7": null,
    "payers": 6,
-   "pay_d1": 0.6666666666666666,
+   "pay_d1": 0.8333333333333334,
    "pay_d3": null,
    "pay_d7": null
   },
   "fbhkatkheal10": {
-   "inst": 23,
-   "ret_d1": 0.21739130434782608,
+   "inst": 24,
+   "ret_d1": 0.20833333333333334,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 4,
-   "pay_d1": 0.25,
+   "pay_d1": 0.5,
    "pay_d3": null,
    "pay_d7": null
   },
@@ -91,7 +91,7 @@
    "ret_d3": null,
    "ret_d7": null,
    "payers": 4,
-   "pay_d1": 0.25,
+   "pay_d1": 0.5,
    "pay_d3": null,
    "pay_d7": null
   },
@@ -111,6 +111,16 @@
    "ret_d3": null,
    "ret_d7": null,
    "payers": 1,
+   "pay_d1": 1.0,
+   "pay_d3": null,
+   "pay_d7": null
+  },
+  "千倍返还β-方pic17-角色巨大化台北场景-wx-20261113": {
+   "inst": 5,
+   "ret_d1": 0.2,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 1,
    "pay_d1": 0.0,
    "pay_d3": null,
    "pay_d7": null
@@ -122,16 +132,6 @@
    "ret_d7": null,
    "payers": 0,
    "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
-  "千倍返还β-方pic17-角色巨大化台北场景-wx-20261113": {
-   "inst": 5,
-   "ret_d1": 0.2,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 1,
-   "pay_d1": 0.0,
    "pay_d3": null,
    "pay_d7": null
   },
@@ -175,16 +175,6 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "千倍返还β-vid11-[b测写实片头]ai爽感战斗-fxl-20261117": {
-   "inst": 1,
-   "ret_d1": null,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 0,
-   "pay_d1": null,
-   "pay_d3": null,
-   "pay_d7": null
-  },
   "13收集弟子": {
    "inst": 1,
    "ret_d1": null,
@@ -196,6 +186,16 @@
    "pay_d7": null
   },
   "千倍返还β-方pic27-排行榜-wx-20261113": {
+   "inst": 1,
+   "ret_d1": null,
+   "ret_d3": null,
+   "ret_d7": null,
+   "payers": 0,
+   "pay_d1": null,
+   "pay_d3": null,
+   "pay_d7": null
+  },
+  "千倍返还β-vid11-[b测写实片头]ai爽感战斗-fxl-20261117": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,

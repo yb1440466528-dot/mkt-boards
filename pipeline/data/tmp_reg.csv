@@ -1,0 +1,4 @@
+﻿1 validation error for call[fetch_aggregated_data]
+query.metrics.0.metric_name
+  Input should be 'Count per unique user', 'eCPA', 'Impressions', 'Cost', 'DAU/MAU', 'First visits', 'ROAS', 'Re-attributions', 'Re-engagements', 'Net profit', 'Uninstalls', 'eCPI', 'Uninstalls rate', 'Installs', 'mau-30', 'CTR', 'Active users', 'Click-throughs', 'Total attributions', 'Net ARPU', 'ARPU', 'User acquisitions', 'Gross profit', 'Net ROAS', 'Clicks', 'View-throughs', 'Platform activations', 'CPC', 'Count', 'SKAN duplicates', 'Unique users', 'Re-visits', 'Average count', 'IPM', 'Retention rate', 'Conversion rate', 'Sessions', 'Click-to-install rate', 'Revenue per unique user', 'ROI', 'CPM', 'Net revenue', 'Net ROI', 'Assisted installs' or 'Revenue' [type=enum, input_value='af_registration', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.11/v/enum

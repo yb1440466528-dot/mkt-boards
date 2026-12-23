@@ -1,31 +1,31 @@
 {
- "arpu": 5.04,
- "arppu": 32.33,
+ "arpu": 5.08,
+ "arppu": 32.13,
  "meta": {
-  "data_to": "2026-12-22",
+  "data_to": "2026-12-23",
   "inst_from": "2026-12-21",
   "inst_to": "2026-12-22",
   "region": "港澳台",
   "channel": "FB",
-  "max_d": 1
+  "max_d": 2
  },
  "totals": {
   "spend": 3496.58,
   "iap": 2021.78,
-  "adrev": 338.03,
-  "total": 2359.81,
-  "roi": 0.6749,
-  "gap": 1136.77,
+  "adrev": 356.12,
+  "total": 2377.9,
+  "roi": 0.6801,
+  "gap": 1118.68,
   "inst_af_paid": 468,
-  "payers": 73,
-  "pay_rate": 0.156,
+  "payers": 74,
+  "pay_rate": 0.1581,
   "cpi_paid": 7.47,
-  "cpi_purchase": 7.47,
+  "cpi_purchase": 7.44,
   "cpi_install": 0,
-  "inst_purchase": 468,
+  "inst_purchase": 470,
   "inst_install": 0,
-  "payers_unique": 73,
-  "pay_rate_unique": 0.156
+  "payers_unique": 74,
+  "pay_rate_unique": 0.1581
  },
  "daily": [
   {
@@ -35,67 +35,86 @@
    "cpi_paid": 7.61,
    "payers": 44,
    "pay_rate_paid": 0.1673,
-   "roi_now": 0.9201,
-   "d0_roi": 0.9201
+   "roi_now": 0.9018,
+   "d0_roi": 0.9018
   },
   {
    "date": "2026-12-22",
    "spend": 1495.35,
    "inst_paid": 205,
    "cpi_paid": 7.29,
-   "payers": 29,
-   "pay_rate_paid": 0.1415,
-   "roi_now": 0.3467,
-   "d0_roi": 0.3467
+   "payers": 30,
+   "pay_rate_paid": 0.1463,
+   "roi_now": 0.3834,
+   "d0_roi": 0.3834
+  },
+  {
+   "date": "2026-12-23",
+   "spend": 0,
+   "inst_paid": 0,
+   "cpi_paid": 0,
+   "payers": 0,
+   "pay_rate_paid": 0,
+   "roi_now": 0,
+   "d0_roi": 0
   }
  ],
  "curveB": [
   {
    "d": 0,
-   "rev": 1706.42,
-   "roi": 0.488
+   "rev": 1663.81,
+   "roi": 0.4758
   },
   {
    "d": 1,
-   "rev": 2359.81,
-   "roi": 0.6749
+   "rev": 2365.43,
+   "roi": 0.6765
+  },
+  {
+   "d": 2,
+   "rev": 2377.9,
+   "roi": 0.6801
   }
  ],
  "cohorts": [
   {
    "date": "12-21",
    "spend": 2001.23,
-   "max_day": 1,
+   "max_day": 2,
    "roi": [
-    0.5936,
-    0.9201
+    0.5778,
+    0.8955,
+    0.9018
    ]
   },
   {
    "date": "12-22",
    "spend": 1495.35,
-   "max_day": 0,
+   "max_day": 1,
    "roi": [
-    0.3467
+    0.3394,
+    0.3834
    ]
   }
  ],
  "purchase_cohorts": [
   {
    "date": "12-21",
-   "max_day": 1,
+   "max_day": 2,
    "spend": 2001.23,
    "roi": [
-    0.5936,
-    0.9201
+    0.5778,
+    0.8955,
+    0.9018
    ]
   },
   {
    "date": "12-22",
-   "max_day": 0,
+   "max_day": 1,
    "spend": 1495.35,
    "roi": [
-    0.3467
+    0.3394,
+    0.3834
    ]
   }
  ],
@@ -103,11 +122,15 @@
   "purchase": [
    {
     "d": 0,
-    "roi": 0.4846
+    "roi": 0.4725
    },
    {
     "d": 1,
-    "roi": 0.67
+    "roi": 0.6716
+   },
+   {
+    "d": 2,
+    "roi": 0.6752
    }
   ]
  },
@@ -119,7 +142,7 @@
   "purchase": 2004.66
  },
  "adv_beh": {
-  "purchase": 338.03,
+  "purchase": 356.12,
   "install": 0.0
  }
 }

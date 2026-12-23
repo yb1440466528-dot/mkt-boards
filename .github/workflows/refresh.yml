@@ -61,7 +61,7 @@ jobs:
           CF_OUT_MB: 'dashboard/momo_material_board_2026-12-21.html'
         run: |
           cd $HOME/appsflyer
-          python refresh_data.py --to "$(TZ=Asia/Shanghai date -d yesterday +%F)"
+          python refresh_data.py --to "$(TZ=Asia/Shanghai date +%F)"   # 数据算到当天
           python build_producer.py
           python gen_producer.py
           python gen_material_board.py
