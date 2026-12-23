@@ -1,6 +1,32 @@
 <!DOCTYPE html>
 <html class="staticrypt-html">
-    <head>
+    <head><script>
+/* 免密存储兜底：localStorage 不可用（微信/无痕）时改用 Cookie，同样是 30 天 */
+(function(){
+  var MAX = 30*24*60*60;
+  function cGet(k){
+    var parts = document.cookie ? document.cookie.split('; ') : [];
+    for (var i=0;i<parts.length;i++){
+      var idx = parts[i].indexOf('=');
+      if (parts[i].slice(0,idx) === k) return decodeURIComponent(parts[i].slice(idx+1));
+    }
+    return null;
+  }
+  function cSet(k,v){ document.cookie = k+'='+encodeURIComponent(v)+'; path=/; max-age='+MAX+'; SameSite=Lax'; }
+  function cDel(k){ document.cookie = k+'=; path=/; max-age=0'; }
+  var LS = null;
+  try { LS = window.localStorage; LS.setItem('__t','1'); LS.removeItem('__t'); } catch(e) { LS = null; }
+  var shim = {
+    getItem: function(k){ var v=null; try { if (LS) v = LS.getItem(k); } catch(e){} return (v===null||v===undefined||v==='') ? cGet(k) : v; },
+    setItem: function(k,v){ try { if (LS) LS.setItem(k,v); } catch(e){} cSet(k,v); },
+    removeItem: function(k){ try { if (LS) LS.removeItem(k); } catch(e){} cDel(k); },
+    clear: function(){ try { if (LS) LS.clear(); } catch(e){} cDel('staticrypt_passphrase'); cDel('staticrypt_expiration'); },
+    key: function(){ return null; },
+    get length(){ return 0; }
+  };
+  try { Object.defineProperty(window, 'localStorage', { configurable: true, get: function(){ return shim; } }); } catch(e){}
+})();
+</script>
         <meta charset="utf-8" />
         <title>千倍返還 · 内部数据</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />

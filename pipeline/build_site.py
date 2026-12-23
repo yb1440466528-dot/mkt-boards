@@ -158,6 +158,35 @@ if r.returncode != 0:
     sys.exit("加密失败")
 
 # 记住密码：默认勾选 + 中文标签 + 放大点击区（对已冻结的页面也只改外壳，不动内容）
+
+_SHIM = """<script>
+/* 免密存储兜底：localStorage 不可用（微信/无痕）时改用 Cookie，同样是 30 天 */
+(function(){
+  var MAX = 30*24*60*60;
+  function cGet(k){
+    var parts = document.cookie ? document.cookie.split('; ') : [];
+    for (var i=0;i<parts.length;i++){
+      var idx = parts[i].indexOf('=');
+      if (parts[i].slice(0,idx) === k) return decodeURIComponent(parts[i].slice(idx+1));
+    }
+    return null;
+  }
+  function cSet(k,v){ document.cookie = k+'='+encodeURIComponent(v)+'; path=/; max-age='+MAX+'; SameSite=Lax'; }
+  function cDel(k){ document.cookie = k+'=; path=/; max-age=0'; }
+  var LS = null;
+  try { LS = window.localStorage; LS.setItem('__t','1'); LS.removeItem('__t'); } catch(e) { LS = null; }
+  var shim = {
+    getItem: function(k){ var v=null; try { if (LS) v = LS.getItem(k); } catch(e){} return (v===null||v===undefined||v==='') ? cGet(k) : v; },
+    setItem: function(k,v){ try { if (LS) LS.setItem(k,v); } catch(e){} cSet(k,v); },
+    removeItem: function(k){ try { if (LS) LS.removeItem(k); } catch(e){} cDel(k); },
+    clear: function(){ try { if (LS) LS.clear(); } catch(e){} cDel('staticrypt_passphrase'); cDel('staticrypt_expiration'); },
+    key: function(){ return null; },
+    get length(){ return 0; }
+  };
+  try { Object.defineProperty(window, 'localStorage', { configurable: true, get: function(){ return shim; } }); } catch(e){}
+})();
+</script>"""
+
 _REM_CSS = ('<style>.staticrypt-remember{font-size:13.5px!important;color:#1d1d1f!important;'
             'gap:8px;display:flex;align-items:center;margin:2px 0 14px}'
             '.staticrypt-remember input{width:16px!important;height:16px!important;accent-color:#0071e3;margin:0}'
@@ -168,6 +197,8 @@ for _f in sorted(site.glob("*.html")):
     _o = _t
     _t = _t.replace('type="checkbox" name="remember" />', 'type="checkbox" name="remember" checked />')
     _t = _t.replace("Remember me", "记住密码 · 30 天内免密")
+    if "免密存储兜底" not in _t and "<head>" in _t:
+        _t = _t.replace("<head>", "<head>" + _SHIM, 1)
     if _REM_CSS not in _t and "</head>" in _t:
         _t = _t.replace("</head>", _REM_CSS + "</head>", 1)
     if _t != _o:
