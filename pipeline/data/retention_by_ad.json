@@ -1,114 +1,114 @@
 {
  "meta": {
   "from": "2026-12-21",
-  "to": "2026-12-23",
-  "built": "2026-12-23T13:31:58"
+  "to": "2026-12-24",
+  "built": "2026-12-24T14:22:13"
  },
  "by_ad": {
   "弟子冒险-vid6-网文设定+无限血量成长-jzh-20260812": {
-   "inst": 166,
-   "ret_d1": 0.3674698795180723,
-   "ret_d3": null,
+   "inst": 168,
+   "ret_d1": 0.42857142857142855,
+   "ret_d3": 0.07738095238095238,
    "ret_d7": null,
-   "payers": 23,
-   "pay_d1": 0.7391304347826086,
-   "pay_d3": null,
+   "payers": 24,
+   "pay_d1": 0.8333333333333334,
+   "pay_d3": 0.4,
    "pay_d7": null
   },
   "千倍返还β-方pic22-fb伪聊天福利-wx-20261113": {
    "inst": 69,
-   "ret_d1": 0.34782608695652173,
-   "ret_d3": null,
+   "ret_d1": 0.4057971014492754,
+   "ret_d3": 0.043478260869565216,
    "ret_d7": null,
-   "payers": 13,
-   "pay_d1": 0.6153846153846154,
-   "pay_d3": null,
+   "payers": 15,
+   "pay_d1": 0.6666666666666666,
+   "pay_d3": 0.4444444444444444,
    "pay_d7": null
   },
   "logo05nolimitv24": {
-   "inst": 49,
-   "ret_d1": 0.2857142857142857,
-   "ret_d3": null,
+   "inst": 50,
+   "ret_d1": 0.34,
+   "ret_d3": 0.06,
    "ret_d7": null,
-   "payers": 8,
-   "pay_d1": 0.625,
-   "pay_d3": null,
-   "pay_d7": null
-  },
-  "千倍返还β-vid5-一亿钻石福利推荐-lg-20261111": {
-   "inst": 44,
-   "ret_d1": 0.22727272727272727,
-   "ret_d3": null,
-   "ret_d7": null,
-   "payers": 8,
-   "pay_d1": 0.125,
-   "pay_d3": null,
+   "payers": 9,
+   "pay_d1": 0.7777777777777778,
+   "pay_d3": 0.5,
    "pay_d7": null
   },
   "none": {
-   "inst": 37,
-   "ret_d1": 0.05405405405405406,
-   "ret_d3": null,
+   "inst": 48,
+   "ret_d1": 0.08333333333333333,
+   "ret_d3": 0.041666666666666664,
    "ret_d7": null,
    "payers": 0,
    "pay_d1": null,
    "pay_d3": null,
    "pay_d7": null
   },
-  "弟子冒险-vid5-ugc流派解说【变大流】-jzh-20260812": {
-   "inst": 36,
-   "ret_d1": 0.3055555555555556,
-   "ret_d3": null,
+  "千倍返还β-vid5-一亿钻石福利推荐-lg-20261111": {
+   "inst": 45,
+   "ret_d1": 0.3333333333333333,
+   "ret_d3": 0.022222222222222223,
    "ret_d7": null,
-   "payers": 4,
-   "pay_d1": 0.5,
-   "pay_d3": null,
+   "payers": 8,
+   "pay_d1": 0.375,
+   "pay_d3": 0.0,
+   "pay_d7": null
+  },
+  "弟子冒险-vid5-ugc流派解说【变大流】-jzh-20260812": {
+   "inst": 38,
+   "ret_d1": 0.42105263157894735,
+   "ret_d3": 0.07894736842105263,
+   "ret_d7": null,
+   "payers": 5,
+   "pay_d1": 0.8,
+   "pay_d3": 0.0,
    "pay_d7": null
   },
   "千倍返还β-vid3-流派推荐【反伤流】-fxl-20261109": {
-   "inst": 25,
-   "ret_d1": 0.4,
-   "ret_d3": null,
+   "inst": 28,
+   "ret_d1": 0.5,
+   "ret_d3": 0.14285714285714285,
    "ret_d7": null,
-   "payers": 6,
-   "pay_d1": 0.8333333333333334,
-   "pay_d3": null,
+   "payers": 9,
+   "pay_d1": 1.0,
+   "pay_d3": 0.6666666666666666,
    "pay_d7": null
   },
   "fbhkatkheal10": {
    "inst": 24,
-   "ret_d1": 0.20833333333333334,
+   "ret_d1": 0.3333333333333333,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 4,
-   "pay_d1": 0.5,
-   "pay_d3": null,
+   "pay_d1": 0.75,
+   "pay_d3": 0.0,
    "pay_d7": null
   },
   "千倍返还β-vid9-谷歌五星背书-lg-20261113": {
    "inst": 16,
-   "ret_d1": 0.1875,
+   "ret_d1": 0.25,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 4,
    "pay_d1": 0.5,
-   "pay_d3": null,
+   "pay_d3": 0.0,
    "pay_d7": null
   },
   "千倍返还β-方pic19-登入送角色钻石福利-wx-20261113": {
    "inst": 9,
-   "ret_d1": 0.1111111111111111,
+   "ret_d1": 0.2222222222222222,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 1,
-   "pay_d1": 0.0,
+   "pay_d1": 1.0,
    "pay_d3": null,
    "pay_d7": null
   },
   "18普攻提升血量": {
    "inst": 7,
    "ret_d1": 0.42857142857142855,
-   "ret_d3": null,
+   "ret_d3": 0.14285714285714285,
    "ret_d7": null,
    "payers": 1,
    "pay_d1": 1.0,
@@ -122,13 +122,13 @@
    "ret_d7": null,
    "payers": 1,
    "pay_d1": 0.0,
-   "pay_d3": null,
+   "pay_d3": 0.0,
    "pay_d7": null
   },
   "千倍返还β-vid6-[无限变大流]ai天赋鉴定-zhp-20261111": {
    "inst": 5,
    "ret_d1": 0.6,
-   "ret_d3": null,
+   "ret_d3": 0.2,
    "ret_d7": null,
    "payers": 0,
    "pay_d1": null,
@@ -142,13 +142,13 @@
    "ret_d7": null,
    "payers": 1,
    "pay_d1": 1.0,
-   "pay_d3": null,
+   "pay_d3": 0.0,
    "pay_d7": null
   },
   "fbhkgrowstreak18": {
    "inst": 3,
    "ret_d1": 0.6666666666666666,
-   "ret_d3": null,
+   "ret_d3": 0.3333333333333333,
    "ret_d7": null,
    "payers": 0,
    "pay_d1": null,
@@ -167,7 +167,7 @@
   },
   "千倍返还β-方pic33-网文小说封面-wxl-20261112": {
    "inst": 2,
-   "ret_d1": null,
+   "ret_d1": 0.5,
    "ret_d3": null,
    "ret_d7": null,
    "payers": 0,
@@ -185,7 +185,7 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "13收集弟子": {
+  "千倍返还β-vid11-[b测写实片头]ai爽感战斗-fxl-20261117": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
@@ -195,7 +195,7 @@
    "pay_d3": null,
    "pay_d7": null
   },
-  "千倍返还β-vid11-[b测写实片头]ai爽感战斗-fxl-20261117": {
+  "13收集弟子": {
    "inst": 1,
    "ret_d1": null,
    "ret_d3": null,
