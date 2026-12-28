@@ -125,6 +125,7 @@ adv = collections.defaultdict(float)
 pur_b = collections.defaultdict(float)    # (beh, date, dn)
 adv_b = collections.defaultdict(float)
 adv_beh_raw = collections.defaultdict(float)
+adv_other = 0.0
 pur_beh_raw = collections.defaultdict(float)
 pur_all = 0.0
 
@@ -155,7 +156,7 @@ for r in csv.DictReader(open(RAW, encoding='utf-8-sig', newline='')):
         pur_beh_raw[bh] += val
         pur_all += val
     elif ev == 'af_ad_impression':
-        if bh == 'other':            # 自然量（无系列名）不计入广告回收
+        if (r.get('Media Source') or '') == 'organic':   # 只剔除自然量；restricted 属 AF 归因，计入
             continue
         try:
             val = float(json.loads(r.get('Event Value') or '{}').get('eventRevenue') or 0)
@@ -163,12 +164,15 @@ for r in csv.DictReader(open(RAW, encoding='utf-8-sig', newline='')):
             continue
         adv[(it, n)] += val
         adv_b[(bh, it, n)] += val
-        adv_beh_raw[bh] += val
+        if bh == 'other':
+            adv_other += val
+        else:
+            adv_beh_raw[bh] += val
 
 # 广告回收（FB Ads 口径，剔除自然量）
 adv_fb = sum(v for (bh, d, n), v in adv_b.items())
 adv_beh = {'purchase': adv_beh_raw.get('purchase', 0.0), 'install': adv_beh_raw.get('install', 0.0)}
-adv_total = sum(adv_beh.values())
+adv_total = sum(adv_beh.values()) + adv_other
 
 scale = iap_total / pur_all if pur_all else 1.0
 

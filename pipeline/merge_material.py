@@ -87,7 +87,7 @@ for r in rows:
         except Exception:
             v = 0.0
         adrev_by_day[et] += v
-        if INST_FROM <= it <= INST_TO and ms == 'Facebook Ads':
+        if INST_FROM <= it <= INST_TO and ms in ('Facebook Ads', 'restricted'):
             adrev[(k, bh)] += v
             adrev_by_instday[it] += v
             imp_n[(k, bh)] += 1
