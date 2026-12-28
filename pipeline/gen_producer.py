@@ -11,18 +11,108 @@ T = D['totals']
 curve = D['curveB']
 pay = D.get('payback_day')
 
-# 预测（0.92 衰减，算到 D45）
-inc = [curve[i]['rev'] - curve[i - 1]['rev'] for i in range(1, len(curve))]
-avg_inc = sum(inc[-3:]) / 3
+# 预测：只用 D0–D7 的实测累计 ROI 拟合 Hill 饱和曲线 R(d) = A·(d+1)^p / ((d+1)^p + c)，外推到 D30
+import math
+FC_END = 30
+_act7 = [q for q in curve if q['d'] <= 7]
+_A = _B = _C = _P = None
+if len(_act7) >= 3:
+    _best = None
+    for _pi in range(2, 41):
+        _p = _pi / 10.0
+        for _ci in range(1, 160):
+            _c = _ci / 10.0
+            _X = [((q['d'] + 1) ** _p) / (((q['d'] + 1) ** _p) + _c) for q in _act7]
+            _num = sum(x * q['roi'] for x, q in zip(_X, _act7))
+            _den = sum(x * x for x in _X)
+            if _den <= 0:
+                continue
+            _a = _num / _den
+            _sse = sum((_a * x - q['roi']) ** 2 for x, q in zip(_X, _act7))
+            if _best is None or _sse < _best[0]:
+                _best = (_sse, _a, _p, _c)
+    if _best:
+        _, _A, _P, _C = _best
+
 spend = T['spend']
-_last = curve[-1]['d']
-fc, v = [], curve[-1]['rev']
-for i in range(1, 38):
-    v += avg_inc * (0.92 ** (i - 1))
-    fc.append({'d': _last + i, 'rev': v, 'roi': v / spend})
+def _hill(d):
+    x = (d + 1) ** _P
+    return _A * x / (x + _C)
+
+if _A is not None:
+    fc = [{'d': d, 'roi': max(0.0, _hill(d)), 'rev': max(0.0, _hill(d)) * spend} for d in range(0, FC_END + 1)]
+else:
+    fc = [{'d': q['d'], 'roi': q['roi'], 'rev': q['rev']} for q in curve]
+
+_last_act = curve[-1]
 payback = next((f['d'] for f in fc if f['roi'] >= 1), None)
 D['forecast'] = fc
 D['payback_day'] = payback
+D['fit_info'] = {
+    'model': 'hill', 'fit_from': 0, 'fit_to': min(7, _last_act['d']), 'end': FC_END,
+    'p': _P, 'c': _C, 'asym': round(_A, 4) if _A is not None else None,
+    'pred_at_last': round(_hill(_last_act['d']), 4) if _A is not None else None,
+    'actual_at_last': round(_last_act['roi'], 4),
+    'err_pp': round((_hill(_last_act['d']) - _last_act['roi']) * 100, 1) if _A is not None else None,
+    'pred_d30': round(fc[-1]['roi'], 4),
+}
+
+CHART1_JS = r'''/* ---------- 图1 累计 ROI：真实 vs 预测 ---------- */
+(function(){
+  const svg=document.getElementById('c1'), W=1000,H=420,pad={l:56,r:132,t:26,b:40};
+  const act=D.curveB, fc=D.forecast||[];
+  const maxD=fc.length?fc[fc.length-1].d:Math.max(...act.map(a=>a.d));
+  const _peak=Math.max(...act.map(a=>a.roi), ...(fc.length?fc.map(c=>c.roi):[0]));
+  const yMax=Math.max(1.2, Math.min(2.5, Math.ceil(_peak*1.18*20)/20));
+  const X=d=>pad.l+(d/maxD)*(W-pad.l-pad.r);
+  const Y=v=>H-pad.b-(Math.min(v,yMax)/yMax)*(H-pad.t-pad.b);
+  for(let v=0;v<=yMax+1e-9;v+=0.25){
+    svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(v),y2:Y(v),stroke:'#ececf0'}));
+    const t=mk('text',{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'});
+    t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
+  }
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:'#d0342c','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const rl=mk('text',{x:W-pad.r+4,y:Y(1)+4,'font-size':11,fill:'#d0342c','font-weight':600});rl.textContent='回本线 100%';svg.appendChild(rl);
+  const dp=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+  // 预测（橙虚线，D0–D30）
+  if(fc.length){
+    svg.appendChild(mk('path',{d:dp(fc.map(c=>[X(c.d),Y(c.roi)])),fill:'none',stroke:'#c77700','stroke-width':2.2,'stroke-dasharray':'7 5','stroke-opacity':.9}));
+  }
+  // 真实（蓝实线，D0–Dmax_actual）
+  const a=act.map(c=>[X(c.d),Y(c.roi)]);
+  svg.appendChild(mk('path',{d:dp(a),fill:'none',stroke:'#0071e3','stroke-width':2.8,'stroke-linecap':'round'}));
+  const last=act[act.length-1];
+  svg.appendChild(mk('path',{d:dp(a)+` L${X(last.d)},${Y(0)} L${X(0)},${Y(0)} Z`,fill:'#0071e3','fill-opacity':.06}));
+  // x 轴
+  const step=maxD>20?5:2;
+  for(let d=0;d<=maxD;d+=step){
+    const t=mk('text',{x:X(d),y:H-pad.b+20,'text-anchor':'middle','font-size':11.5,fill:d<=last.d?'#86868b':'#c7c7cc'});
+    t.textContent='D'+d;svg.appendChild(t);
+  }
+  // 真实末点 + 边注
+  svg.appendChild(mk('circle',{cx:X(last.d),cy:Y(last.roi),r:4.2,fill:'#0071e3'}));
+  const l1=mk('text',{x:X(last.d)+10,y:Y(last.roi)-6,'font-size':13,fill:'#0071e3','font-weight':700});
+  l1.textContent='真实 '+pct(last.roi);svg.appendChild(l1);
+  const l2=mk('text',{x:X(last.d)+10,y:Y(last.roi)+11,'font-size':11,fill:'#86868b'});
+  l2.textContent='D'+last.d+' · '+(D.totals.spend-last.rev>=0?'差 '+usd(D.totals.spend-last.rev):'回本 +'+usd(last.rev-D.totals.spend));
+  svg.appendChild(l2);
+  // 预测终值（D30）
+  if(fc.length){
+    const fe=fc[fc.length-1];
+    svg.appendChild(mk('circle',{cx:X(fe.d),cy:Y(fe.roi),r:3.6,fill:'#fff',stroke:'#c77700','stroke-width':2}));
+    const t2=mk('text',{x:X(fe.d)-6,y:Y(fe.roi)-12,'text-anchor':'end','font-size':12,fill:'#c77700','font-weight':700});
+    t2.textContent='D'+fe.d+' 预测 '+pct(fe.roi);svg.appendChild(t2);
+  }
+  // 图例
+  const lg=mk('g',{});
+  lg.appendChild(mk('line',{x1:pad.l+6,y1:14,x2:pad.l+34,y2:14,stroke:'#0071e3','stroke-width':2.8}));
+  const t4=mk('text',{x:pad.l+40,y:18,'font-size':11.5,fill:'#6e6e73'});t4.textContent='每日真实累计 ROI';lg.appendChild(t4);
+  lg.appendChild(mk('line',{x1:pad.l+196,y1:14,x2:pad.l+224,y2:14,stroke:'#c77700','stroke-width':2.2,'stroke-dasharray':'7 5'}));
+  const t5=mk('text',{x:pad.l+230,y:18,'font-size':11.5,fill:'#6e6e73'});t5.textContent='预测（只用 D0–D7 拟合，外推到 D30）';lg.appendChild(t5);
+  svg.appendChild(lg);
+})();
+
+'''
 
 html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head>
@@ -91,7 +181,7 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
 
 <section>
   <h2>累计 ROI 曲线</h2>
-  <p class="lead">横轴＝安装后第几天；实线＝已发生（到 D{curve[-1]['d']}），虚线＝按最近 3 天增量外推。红线是回本线。</p>
+  <p class="lead">横轴＝安装后第几天。实线＝每日真实累计 ROI（到 D{curve[-1]['d']}）；虚线＝只用 D0–D7 拟合的预测曲线（外推到 D30）。红线是回本线。</p>
   <svg id="c1" viewBox="0 0 1000 420" preserveAspectRatio="none"></svg>
 </section>
 
@@ -142,43 +232,7 @@ const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
 
 
-/* ---------- 图1 回收曲线 ---------- */
-(function(){{
-  const svg=document.getElementById('c1'), W=1000,H=420,pad={{l:56,r:120,t:22,b:40}};
-  const act=D.curveB, fc=D.forecast.slice(0,22);
-  const maxD=fc[fc.length-1].d;
-  const yMax=1.15;
-  const X=d=>pad.l+(d/maxD)*(W-pad.l-pad.r);
-  const Y=v=>H-pad.b-(Math.min(v,yMax)/yMax)*(H-pad.t-pad.b);
-  for(let v=0;v<=yMax+1e-9;v+=0.25){{
-    svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(v),y2:Y(v),stroke:'#ececf0'}}));
-    const t=mk('text',{{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'}});
-    t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
-  }}
-  svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:'#d0342c','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}}));
-  const rl=mk('text',{{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:'#d0342c','font-weight':600}});rl.textContent='回本线 100%';svg.appendChild(rl);
-  const dp=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
-  const a=act.map(c=>[X(c.d),Y(c.roi)]);
-  svg.appendChild(mk('path',{{d:dp(a),fill:'none',stroke:'#0071e3','stroke-width':2.6,'stroke-linecap':'round'}}));
-  const f=[[X(act[act.length-1].d),Y(act[act.length-1].roi)]].concat(fc.map(c=>[X(c.d),Y(c.roi)]));
-  svg.appendChild(mk('path',{{d:dp(f),fill:'none',stroke:'#0071e3','stroke-width':2.2,'stroke-dasharray':'7 5','stroke-opacity':.8}}));
-  // 面积
-  svg.appendChild(mk('path',{{d:dp(a)+` L${{X(act[act.length-1].d)}},${{Y(0)}} L${{X(0)}},${{Y(0)}} Z`,fill:'#0071e3','fill-opacity':.06}}));
-  [0,2,4,6,8,10,15,20,25,30].filter(d=>d<=maxD).forEach(d=>{{
-    const t=mk('text',{{x:X(d),y:H-pad.b+20,'text-anchor':'middle','font-size':11.5,
-      fill:d<=act[act.length-1].d?'#86868b':'#c7c7cc'}});t.textContent='D'+d;svg.appendChild(t);}});
-  // 当前点
-  const last=act[act.length-1];
-  svg.appendChild(mk('circle',{{cx:X(last.d),cy:Y(last.roi),r:4,fill:'#0071e3'}}));
-  const l1=mk('text',{{x:X(last.d)+10,y:Y(last.roi)+4,'font-size':13,fill:'#0071e3','font-weight':700}});
-  l1.textContent=pct(last.roi);svg.appendChild(l1);
-  const l2=mk('text',{{x:X(last.d)+10,y:Y(last.roi)+20,'font-size':11,fill:'#86868b'}});
-  l2.textContent='D'+last.d+' · 差 '+usd(D.totals.spend-last.rev);svg.appendChild(l2);
-  // 预测终点
-  const fe=fc[fc.length-1];
-  svg.appendChild(mk('text',{{x:X(fe.d)-4,y:Y(fe.roi)-10,'text-anchor':'end','font-size':11.5,fill:'#86868b'}})).textContent='D'+fe.d+' 预测 '+pct(fe.roi);
-}})();
-
+/*__CHART1__*/
 /* ---------- 图2 cohort ---------- */
 (function(){{
   const svg=document.getElementById('c2'), W=1000,H=400,pad={{l:56,r:168,t:22,b:40}};
@@ -336,6 +390,7 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
 
 _hover = open(os.path.join(BASE, 'dashboard/producer_hover.js'), encoding='utf-8').read()
 html = html.replace('<script src="producer_hover.js"></script>', '<script>\n' + _hover + '\n</script>')
+html = html.replace('/*__CHART1__*/', CHART1_JS)
 open(OUT, 'w', encoding='utf-8').write(html)
 print('WROTE', OUT, len(html), 'bytes', '| 悬停脚本已内联:', 'mousemove' in html)
 print('回本日:', payback, '| ARPU', D.get('arpu'), '| ARPPU', D.get('arppu'))

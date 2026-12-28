@@ -60,29 +60,29 @@
     svg.addEventListener('mouseleave', () => { g.setAttribute('opacity', 0); tip.style.opacity = 0; });
   }
 
-  /* 图1 累计 ROI 曲线 */
-  (function () {
-    const act = D.curveB || [], fc = (D.forecast || []).slice(0, 22);
-    if (!act.length) return;
-    const pad = { l: 56, r: 120, t: 22, b: 40 }, W = 1000, H = 420, yMax = 1.15;
-    const maxD = Math.max(...act.map(c => c.d), ...fc.map(c => c.d));
-    const X = d => pad.l + (d / maxD) * (W - pad.l - pad.r);
-    const valsRoi = {}, valsRev = {};
-    act.forEach(c => { valsRoi[c.d] = c.roi; valsRev[c.d] = c.rev; });
-    fc.forEach(c => { valsRoi[c.d] = c.roi; valsRev[c.d] = c.rev; });
-    attach('c1', {
-      W, H, pad, yMax,
-      days: act.map(c => c.d).concat(fc.map(c => c.d)),
-      xOf: X,
-      title: d => '安装后第 ' + d + ' 天' + (d > act[act.length - 1].d ? '（预测）' : ''),
-      series: [
-        { name: '累计 ROI', color: '#0071e3', vals: valsRoi, fmt: pct },
-        { name: '累计收入', color: '#1d9d5a', vals: valsRev, fmt: usd }
-      ]
-    });
-  })();
+  /* 图1 累计 ROI：真实 vs 预测（只用 D0–D7 拟合） */
+(function () {
+  const act = D.curveB || [], fc = D.forecast || [];
+  if (!act.length || !fc.length) return;
+  const pad = { l: 56, r: 132, t: 26, b: 40 }, W = 1000, H = 420, yMax = 1.15;
+  const maxD = Math.max(...fc.map(c => c.d));
+  const X = d => pad.l + (d / maxD) * (W - pad.l - pad.r);
+  const valsAct = {}, valsFc = {};
+  act.forEach(c => { valsAct[c.d] = c.roi; });
+  fc.forEach(c => { valsFc[c.d] = c.roi; });
+  attach('c1', {
+    W, H, pad, yMax,
+    days: Array.from({ length: maxD + 1 }, (_, i) => i),
+    xOf: X,
+    title: d => '安装后第 ' + d + ' 天' + (valsAct[d] === undefined ? '（预测）' : ''),
+    series: [
+      { name: '真实', color: '#0071e3', vals: valsAct, fmt: pct },
+      { name: '预测', color: '#c77700', vals: valsFc, fmt: pct }
+    ]
+  });
+})();
 
-  /* 图2 每个安装日 */
+/* 图2 每个安装日 */
   (function () {
     const cs = D.cohorts || [];
     if (!cs.length) return;
