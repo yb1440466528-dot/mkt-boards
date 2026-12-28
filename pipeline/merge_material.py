@@ -22,7 +22,7 @@ else:
     RAW = _cands[-1] if _cands else ''
 INST_FROM, INST_TO = _a.df, _a.dt                 # 安装 cohort 窗口（写死，跟素材表一致）
 EVENT_TO = _a.evto or datetime.date.today().isoformat()
-SPEND_WINDOW = f'{INST_FROM}~{INST_TO}'           # 素材表（Meta 花费）覆盖范围
+SPEND_WINDOW = os.environ.get('CF_SPEND_WINDOW') or f'{INST_FROM}~{INST_TO}'   # 素材表（Meta 花费）覆盖范围
 SPEND_MATCH = True
 
 def norm(n):

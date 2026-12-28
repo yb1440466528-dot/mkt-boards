@@ -32,7 +32,7 @@ boards = [
 ]
 
 # 冷冻名单：数据固定在 12-20，刷新时不再重建（保留已加密的线上版本）
-FROZEN = {"momo_material_board_2026-12-15.html", "qianbei_producer.html"}
+FROZEN = set()   # 12-28 起解除冻结：老看板也随数据更新
 # 静态托管版：隐藏刷新按钮（线上没有本地服务）
 tmp = af / ".tools" / "static_src"
 tmp.mkdir(parents=True, exist_ok=True)
