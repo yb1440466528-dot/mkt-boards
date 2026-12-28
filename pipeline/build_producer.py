@@ -97,9 +97,13 @@ inst_paid = sum(inst_paid_by_day.values())
 
 # 按计划类型拆分安装数（AF 群组报表，自然量剔除）
 inst_beh = collections.Counter()
-_cohort = os.path.join(MAT, 'af_cohort_ad.csv')
-if os.path.exists(_cohort):
-    _rows = list(csv.reader(open(_cohort, encoding='utf-8-sig')))
+def _beh_by_ad(path):
+    out = collections.Counter()
+    if not os.path.exists(path):
+        return out
+    _rows = list(csv.reader(open(path, encoding='utf-8-sig')))
+    if not _rows:
+        return out
     _h = _rows[0]
     _ii = next(i for i, h in enumerate(_h) if h.startswith('Installs'))
     _ai = _h.index('Ad'); _ci = _h.index('Campaign')
@@ -107,10 +111,16 @@ if os.path.exists(_cohort):
         if len(_r) <= max(_ii, _ai, _ci):
             continue
         if not (_r[_ai] or '').strip():
-            continue
+            continue                      # 无广告名的行（自然量）不计
         _c = (_r[_ci] or '').lower()
         _b = 'purchase' if 'purchase' in _c else ('install' if 'install' in _c else 'other')
-        inst_beh[_b] += int(float(_r[_ii] or 0))
+        out[((_r[_ai] or '').strip(), _b)] += int(float(_r[_ii] or 0))
+    return out
+
+_b_all = _beh_by_ad(os.path.join(MAT, 'af_cohort_ad.csv'))
+_b_tail = _beh_by_ad(os.path.join(MAT, 'af_cohort_ad_tail.csv'))   # 安装日超出窗口的部分要减掉
+for (_ad, _b), _v in _b_all.items():
+    inst_beh[_b] += _v - _b_tail.get((_ad, _b), 0)
 
 
 # ---------- 3. 原始事件：逐日形态 + 广告回收 ----------

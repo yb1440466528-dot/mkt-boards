@@ -20,9 +20,9 @@
   "payers": 82,
   "pay_rate": 0.1752,
   "cpi_paid": 7.47,
-  "cpi_purchase": 7.11,
+  "cpi_purchase": 7.47,
   "cpi_install": 0,
-  "inst_purchase": 492,
+  "inst_purchase": 468,
   "inst_install": 0,
   "payers_unique": 82,
   "pay_rate_unique": 0.1752
