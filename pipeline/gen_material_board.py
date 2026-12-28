@@ -58,6 +58,8 @@ _meta = D.get('meta', {})
 def _md(x):
     return (x or '')[5:].replace('-', '.')
 FMT_WIN = f"{_md(_meta.get('inst_from'))}–{_md(_meta.get('inst_to'))}"
+_sw = str(_meta.get("spend_window") or "").replace("~", "–").split("–")
+FMT_SPEND = (f"{_md(_sw[0])}–{_md(_sw[1])}" if len(_sw) == 2 and _sw[0] else FMT_WIN)
 FMT_TO = _md(_meta.get('event_to'))
 
 HTML = r"""<!DOCTYPE html>
@@ -403,7 +405,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 
 <div class="wrap">
   <section class="hero" id="overview">
-    <p class="eyebrow">素材复盘 · 安装 __FMT_WIN__ · 数据至 __FMT_TO__</p>
+    <p class="eyebrow">素材复盘 · 投放 __FMT_SPEND__ · 数据至 __FMT_TO__</p>
     <h1 class="h1s">总览</h1>
     <div class="warnbar" id="warnbar"></div>
     <div class="score" id="score"></div>
@@ -1403,7 +1405,7 @@ _m8 = f"{_mult[8]:.2f}" if len(_mult) > 8 else '—'
 html = (HTML.replace('__PD__', json.dumps(PDJ, ensure_ascii=False)).replace('__DATA__', json.dumps(D, ensure_ascii=False))
             .replace('__TREND__', json.dumps(TREND, ensure_ascii=False))
             .replace('__COHORT10__', json.dumps(TREND10, ensure_ascii=False))
-            .replace('{SUF}', SUF).replace('__FMT_WIN__', FMT_WIN).replace('__FMT_TO__', FMT_TO)
+            .replace('{SUF}', SUF).replace('__FMT_SPEND__', FMT_SPEND).replace('__FMT_WIN__', FMT_WIN).replace('__FMT_TO__', FMT_TO)
             .replace('__CAL_A__', _calA).replace('__CAL_B__', _calB)
             .replace('__MULT_D1__', _m1).replace('__MULT_D2__', _m2).replace('__MULT_D8__', _m8).replace('__MAXD__', str(TREND10.get('meta',{}).get('max_d', 8)))
             .replace('__AMAP__', json.dumps(amap, ensure_ascii=False))

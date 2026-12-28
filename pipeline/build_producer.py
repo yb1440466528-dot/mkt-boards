@@ -283,6 +283,8 @@ out = {
     'arpu': round((iap_total + adv_total) / inst_paid, 2) if inst_paid else 0,
     'arppu': round((iap_total + adv_total) / payers, 2) if payers else 0,
     'meta': {'data_to': DATA_TO.isoformat(), 'inst_from': INST_FROM, 'inst_to': INST_TO,
+             'spend_from': min([d for d, v in spend_by_day.items() if v] or [INST_FROM]),
+             'spend_to': max([d for d, v in spend_by_day.items() if v] or [INST_TO]),
              'region': '港澳台', 'channel': 'FB', 'max_d': MAXD},
     'totals': totals,
     'daily': daily,

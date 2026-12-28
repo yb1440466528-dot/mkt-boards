@@ -44,8 +44,22 @@ def _gh_cfg():
     repo = os.environ.get("GH_REPO", "yb1440466528-dot/mkt-boards")
     return json.dumps({"repo": repo, "wf": "refresh.yml", "token": tok}, ensure_ascii=False)
 
+# 最新数据日（用于落地页「数据截止 xx-xx」自动跟随）
+def _latest_data_to():
+    import json as _j
+    for f in ("af_data/material/producer_data.json",):
+        try:
+            d = _j.load(open(af / f, encoding="utf-8"))
+            v = (d.get("meta") or {}).get("data_to")
+            if v:
+                return v[5:].replace("-", "-")
+        except Exception:
+            pass
+    return ""
+_LATEST = _latest_data_to()
+
 # 落地页：注入刷新配置（刷新按钮在落地页上）
-idx_src = (src / "index.html").read_text(encoding="utf-8")
+idx_src = (src / "index.html").read_text(encoding="utf-8").replace("__DATA_TO__", _LATEST or "—")
 if "window.__GH_REFRESH__={" not in idx_src:
     idx_src = idx_src.replace("</head>", "<script>window.__GH_REFRESH__=" + _gh_cfg() + ";</script></head>", 1)
     (tmp / "index.html").write_text(idx_src, encoding="utf-8")
