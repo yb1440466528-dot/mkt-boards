@@ -4,9 +4,9 @@ name: 刷新看板
 #   1) 每天北京时间 09:00 自动跑一次
 #   2) 其余情况全部手动：Actions 页面点「Run workflow」
 on:
-  workflow_dispatch:      # 已冻结：定时任务关闭，只有手动才会跑
-  # schedule:
-  #   - cron: '0 1 * * *'   # 01:00 UTC = 09:00 北京时间（2026-12-21 起暂停）
+  workflow_dispatch:
+  schedule:
+    - cron: '0 1 * * *'   # 01:00 UTC = 09:00 北京时间，每天自动刷新两轮看板
 
 permissions:
   contents: write
@@ -66,6 +66,22 @@ jobs:
           python gen_producer.py
           python gen_material_board.py
           python build_site.py
+
+      - name: 刷新第一轮（12.07–12.20）
+        env:
+          APPSFLYER_MCP_TOKEN: ${{ secrets.APPSFLYER_MCP_TOKEN }}
+          APPSFLYER_TOKEN: ${{ secrets.APPSFLYER_TOKEN }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          TZ: Asia/Shanghai
+          CF_INST_FROM: '2026-12-07'
+          CF_INST_TO: '2026-12-20'
+          CF_SPEND_WINDOW: '2026-12-07~2026-12-12'
+        run: |
+          cd $HOME/appsflyer
+          cp -r af_data/material /tmp/r2_mat
+          cp "$GITHUB_WORKSPACE/pipeline/data_r1/"* af_data/material/
+          python refresh_data.py --to "$(TZ=Asia/Shanghai date +%F)"
+          rm -rf af_data/material && cp -r /tmp/r2_mat af_data/material
 
       - name: 回写产物到仓库
         run: |
