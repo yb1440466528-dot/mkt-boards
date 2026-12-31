@@ -66,7 +66,7 @@
   if (!act.length || !fc.length) return;
   const pad = { l: 56, r: 132, t: 26, b: 40 }, W = 1000, H = 420;
   const _peak = Math.max(...act.map(a => a.roi), ...fc.map(c => c.roi));
-  const yMax = Math.max(1.2, Math.min(2.5, Math.ceil(_peak * 1.18 * 20) / 20));
+  const yMax = Math.max(1.5, Math.min(2.5, Math.ceil(_peak * 1.18 * 20) / 20));
   const maxD = Math.max(...fc.map(c => c.d));
   const X = d => pad.l + (d / maxD) * (W - pad.l - pad.r);
   const valsAct = {}, valsFc = {};
@@ -149,7 +149,7 @@
   (function () {
     const C = (window.D && D.behavior_curves) || {};
     if (!C.install || !C.purchase) return;
-    const pad = { l: 56, r: 150, t: 26, b: 40 }, W = 1000, H = 380, yMax = 1.15, maxD = 9;
+    const pad = { l: 56, r: 150, t: 26, b: 40 }, W = 1000, H = 380, yMax = 1.5, maxD = 9;
     const X = d => pad.l + (d / maxD) * (W - pad.l - pad.r);
     const mkS = (arr, name, color) => ({
       name, color, fmt: pct,

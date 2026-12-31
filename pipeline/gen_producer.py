@@ -14,6 +14,7 @@ pay = D.get('payback_day')
 # 预测：只用 D0–D7 的实测累计 ROI 拟合 Hill 饱和曲线 R(d) = A·(d+1)^p / ((d+1)^p + c)，外推到 D30
 import math
 FC_END = 30
+BE = 1.3          # 回本线：累计 ROI 130%
 _act7 = [q for q in curve if q['d'] <= 7]
 _A = _B = _C = _P = None
 if len(_act7) >= 3:
@@ -45,7 +46,7 @@ else:
     fc = [{'d': q['d'], 'roi': q['roi'], 'rev': q['rev']} for q in curve]
 
 _last_act = curve[-1]
-payback = next((f['d'] for f in fc if f['roi'] >= 1), None)
+payback = next((f['d'] for f in fc if f['roi'] >= BE), None)
 D['forecast'] = fc
 D['payback_day'] = payback
 D['fit_info'] = {
@@ -63,7 +64,7 @@ CHART1_JS = r'''/* ---------- 图1 累计 ROI：真实 vs 预测 ---------- */
   const act=D.curveB, fc=D.forecast||[];
   const maxD=fc.length?fc[fc.length-1].d:Math.max(...act.map(a=>a.d));
   const _peak=Math.max(...act.map(a=>a.roi), ...(fc.length?fc.map(c=>c.roi):[0]));
-  const yMax=Math.max(1.2, Math.min(2.5, Math.ceil(_peak*1.18*20)/20));
+  const yMax=Math.max(1.5, Math.min(2.5, Math.ceil(_peak*1.18*20)/20));
   const X=d=>pad.l+(d/maxD)*(W-pad.l-pad.r);
   const Y=v=>H-pad.b-(Math.min(v,yMax)/yMax)*(H-pad.t-pad.b);
   for(let v=0;v<=yMax+1e-9;v+=0.25){
@@ -71,8 +72,8 @@ CHART1_JS = r'''/* ---------- 图1 累计 ROI：真实 vs 预测 ---------- */
     const t=mk('text',{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'});
     t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
   }
-  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:'#d0342c','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
-  const rl=mk('text',{x:W-pad.r+4,y:Y(1)+4,'font-size':11,fill:'#d0342c','font-weight':600});rl.textContent='回本线 100%';svg.appendChild(rl);
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1.3),y2:Y(1.3),stroke:'#d0342c','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const rl=mk('text',{x:W-pad.r+4,y:Y(1.3)+4,'font-size':11,fill:'#d0342c','font-weight':600});rl.textContent='回本线 130%';svg.appendChild(rl);
   const dp=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
   // 预测（橙虚线，D0–D30）
   if(fc.length){
@@ -94,7 +95,7 @@ CHART1_JS = r'''/* ---------- 图1 累计 ROI：真实 vs 预测 ---------- */
   const l1=mk('text',{x:X(last.d)+10,y:Y(last.roi)-6,'font-size':13,fill:'#0071e3','font-weight':700});
   l1.textContent='真实 '+pct(last.roi);svg.appendChild(l1);
   const l2=mk('text',{x:X(last.d)+10,y:Y(last.roi)+11,'font-size':11,fill:'#86868b'});
-  l2.textContent='D'+last.d+' · '+(D.totals.spend-last.rev>=0?'差 '+usd(D.totals.spend-last.rev):'回本 +'+usd(last.rev-D.totals.spend));
+  l2.textContent='D'+last.d+' · '+(D.totals.spend*1.3-last.rev>=0?'距回本线差 '+usd(D.totals.spend*1.3-last.rev):'超回本线 +'+usd(last.rev-D.totals.spend*1.3));
   svg.appendChild(l2);
   // 预测终值（D30）
   if(fc.length){
@@ -176,7 +177,8 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
     <div class="card"><div class="lab">CPI · install</div><div class="val">{('$%.2f' % T['cpi_install']) if T.get('inst_install') else '—'}</div></div>
     <div class="card"><div class="lab">付费率</div><div class="val">{T.get('pay_rate_unique',0)*100:.1f}%</div></div>
     <div class="card"><div class="lab">累计 ROI（D{curve[-1]['d']}）</div>
-      <div class="val {'ok' if curve[-1]['roi']>=1 else 'mid'}">{curve[-1]['roi']*100:.1f}%</div>
+      <div class="val {'ok' if curve[-1]['roi']>=BE else 'mid'}">{curve[-1]['roi']*100:.1f}%</div>
+      <div class="sub">{('超 130%% 回本线 +$%.0f' % (T['total']-T['spend']*BE)) if T['total']>=T['spend']*BE else ('距 130%% 回本线还差 $%.0f' % (T['spend']*BE-T['total']))}</div>
 </section>
 
 <section>
@@ -244,8 +246,8 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
     const t=mk('text',{{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'}});
     t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
   }}
-  svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:'#d0342c','stroke-opacity':.5,'stroke-width':1.4,'stroke-dasharray':'6 4'}}));
-  const rl2=mk('text',{{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:'#d0342c','font-weight':600}});rl2.textContent='回本线 100%';svg.appendChild(rl2);
+  svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(1.3),y2:Y(1.3),stroke:'#d0342c','stroke-opacity':.5,'stroke-width':1.4,'stroke-dasharray':'6 4'}}));
+  const rl2=mk('text',{{x:pad.l+4,y:Y(1.3)-7,'font-size':11,fill:'#d0342c','font-weight':600}});rl2.textContent='回本线 130%';svg.appendChild(rl2);
   for(let d=0;d<=maxD;d++){{const t=mk('text',{{x:X(d),y:H-pad.b+20,'text-anchor':'middle','font-size':11.5,fill:'#86868b'}});t.textContent='D'+d;svg.appendChild(t);}}
   const pal=['#0071e3','#1d9d5a','#c77700','#d0342c','#5e5ce6','#00a3a3'];
   const dp=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
@@ -276,8 +278,8 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
     const t=mk('text',{{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'}});
     t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
   }}
-  svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:'#d0342c','stroke-opacity':.5,'stroke-width':1.4,'stroke-dasharray':'6 4'}}));
-  const rl2=mk('text',{{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:'#d0342c','font-weight':600}});rl2.textContent='回本线 100%';svg.appendChild(rl2);
+  svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(1.3),y2:Y(1.3),stroke:'#d0342c','stroke-opacity':.5,'stroke-width':1.4,'stroke-dasharray':'6 4'}}));
+  const rl2=mk('text',{{x:pad.l+4,y:Y(1.3)-7,'font-size':11,fill:'#d0342c','font-weight':600}});rl2.textContent='回本线 130%';svg.appendChild(rl2);
   for(let d=0;d<=maxD;d++){{const t=mk('text',{{x:X(d),y:H-pad.b+20,'text-anchor':'middle','font-size':11.5,fill:'#86868b'}});t.textContent='D'+d;svg.appendChild(t);}}
   const pal=['#0071e3','#1d9d5a','#c77700','#d0342c','#5e5ce6','#00a3a3'];
   const dp=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
@@ -337,7 +339,7 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
     tr.innerHTML=`<td>${{d.date.slice(5)}}</td><td>${{d.spend>0?'$'+d.spend.toLocaleString('en-US',{{minimumFractionDigits:2,maximumFractionDigits:2}}):'$0'}}</td>
       <td>${{d.inst_paid}}</td><td>${{d.spend>0?'$'+(d.cpi_paid||0).toFixed(2):'—'}}</td>
       <td>${{((d.pay_rate_paid||0)*100).toFixed(1)}}%</td><td>${{d.payers}}</td>
-      <td class="${{d0>=1?'ok':(d0>=0.5?'mid':'warn')}}">${{(d0*100).toFixed(1)}}%</td>`;
+      <td class="${{d0>=1.3?'ok':(d0>=0.65?'mid':'warn')}}">${{(d0*100).toFixed(1)}}%</td>`;
     tb.appendChild(tr);
   }});
 }})();
@@ -355,9 +357,9 @@ const pct=n=>(n*100).toFixed(1).replace('.0','')+'%';
     const t=mk('text',{{x:pad.l-12,y:Y(v)+4,'text-anchor':'end','font-size':11.5,fill:'#86868b'}});
     t.textContent=Math.round(v*100)+'%';svg.appendChild(t);
   }}
-  svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:'#d0342c','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}}));
-  const rl=mk('text',{{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:'#d0342c','font-weight':600}});
-  rl.textContent='回本线 100%';svg.appendChild(rl);
+  svg.appendChild(mk('line',{{x1:pad.l,x2:W-pad.r,y1:Y(1.3),y2:Y(1.3),stroke:'#d0342c','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}}));
+  const rl=mk('text',{{x:pad.l+4,y:Y(1.3)-7,'font-size':11,fill:'#d0342c','font-weight':600}});
+  rl.textContent='回本线 130%';svg.appendChild(rl);
   for(let d=0;d<=maxD;d++){{
     const t=mk('text',{{x:X(d),y:H-pad.b+20,'text-anchor':'middle','font-size':11.5,fill:'#86868b'}});
     t.textContent='D'+d;svg.appendChild(t);

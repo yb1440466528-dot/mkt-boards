@@ -428,7 +428,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
   </div>
 
   <h3 class="t10title">Top素材ROI趋势与预测</h3>
-  <p class="t10sub">横轴是「安装后第几天」（D0＝安装当天）。实线＝已观察，虚线＝按最近几天日均收入外推。鼠标移到线上看是哪条素材，点一下就打开素材预览。每条素材的收入按它自己的全部广告系列汇总（充值 + 广告回收）；红色虚线是回本线 100%。</p>
+  <p class="t10sub">横轴是「安装后第几天」（D0＝安装当天）。实线＝已观察，虚线＝按最近几天日均收入外推。鼠标移到线上看是哪条素材，点一下就打开素材预览。每条素材的收入按它自己的全部广告系列汇总（充值 + 广告回收）；红色虚线是回本线 130%。</p>
   <div class="t10box"><svg id="tc10" viewBox="0 0 1040 460" preserveAspectRatio="none"></svg></div>
   <div class="t10tip" id="t10tip"></div>
   <h3 class="t10title" style="margin-top:34px">按首日 ROI 推测的曲线</h3>
@@ -457,8 +457,8 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
         <span style="color:#86868b">条形长度＝总收入</span>
       </div>
       <div class="roilegend">
-        <span><i style="background:#248a3d"></i>ROI ≥ 100% 已回本</span>
-        <span><i style="background:#b86e00"></i>50% – 100% 接近回本</span>
+        <span><i style="background:#248a3d"></i>ROI ≥ 130% 已回本</span>
+        <span><i style="background:#b86e00"></i>65% – 130% 接近回本</span>
         <span><i style="background:#ff3b30"></i>&lt; 50% 明显亏</span>
       </div>
       <div id="chartTop" class="ranklist"></div>
@@ -471,8 +471,8 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
         <span style="color:#86868b">条形长度＝花费</span>
       </div>
       <div class="roilegend">
-        <span><i style="background:#248a3d"></i>ROI ≥ 100% 已回本</span>
-        <span><i style="background:#b86e00"></i>50% – 100% 接近回本</span>
+        <span><i style="background:#248a3d"></i>ROI ≥ 130% 已回本</span>
+        <span><i style="background:#b86e00"></i>65% – 130% 接近回本</span>
         <span><i style="background:#ff3b30"></i>&lt; 50% 明显亏</span>
       </div>
       <div id="chartSpend" class="ranklist"></div>
@@ -481,7 +481,7 @@ footer code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-siz
 
   <div class="card" style="margin-top:22px">
     <h3>花费 vs ROI</h3>
-    <div class="cd">横轴花费（对数），纵轴 ROI，红色虚线为回本线 ROI = 1；越靠右下越像「花钱多但回不来」</div>
+    <div class="cd">横轴花费（对数），纵轴 ROI，红色虚线为回本线 ROI = 1.3；越靠右下越像「花钱多但回不来」</div>
     <div class="legend">
       <span><span class="dot" style="background:#af52de"></span>视频</span>
       <span><span class="dot" style="background:#0071e3"></span>图片</span>
@@ -561,8 +561,8 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 // 首屏卡片：与「海外测试复盘」完全同一口径（8 项）
 (function(){
-  const spend=T.spend||1, r=T.roi, ok=r>=1;
-  const gap=Math.max(spend-T.total,0);
+  const BE=1.3, spend=T.spend||1, r=T.roi, ok=r>=BE;
+  const gap=Math.max(spend*BE-T.total,0);
   const paidInst=rows.filter(x=>x.name&&x.spend>0).reduce((a,b)=>a+(b.af_inst||0),0)||T.af_inst;
   const organicInst=Math.max(0,(T.af_inst||0)-paidInst);
   const iapPaid=rows.filter(x=>x.name&&x.spend>0).reduce((a,b)=>a+(b.iap||0),0);
@@ -612,8 +612,8 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
       </div>
       <div class="card4">
         <div class="lab"><i class="ph"></i>累计 ROI（D${maxD}）</div>
-        <div class="val ${r>=1?'ok':(r>=0.5?'mid':'warn')}">${(r*100).toFixed(1)}%</div>
-        <div class="sub">${ok?'已回本 +'+usd(T.total-spend):'未回收 '+usd(gap)}</div>
+        <div class="val ${r>=BE?'ok':(r>=0.65?'mid':'warn')}">${(r*100).toFixed(1)}%</div>
+        <div class="sub">${ok?'超 130% 回本线 +'+usd(T.total-spend*BE):'距 130% 回本线还差 '+usd(gap)}</div>
       </div>
     </div>`;
 })();
@@ -648,7 +648,7 @@ function incomeBars(host, groups){
     s.appendChild(el('rect',{x:PL,y:y+10,width:Math.max(w1,2),height:22,rx:11,fill:'#0071e3'}));
     s.appendChild(el('rect',{x:PL+w1,y:y+10,width:Math.max(w2,2),height:22,rx:11,fill:'#34c759'}));
     const rr=roi(g);
-    s.appendChild(el('text',{x:W-2,y:y+26,fill:rr>=1?'#1d9d5a':(rr>=0.5?'#c77700':'#d0342c'),'font-size':15,'font-weight':700,'text-anchor':'end'})).textContent=isFinite(rr)?roiPct(rr):'—';
+    s.appendChild(el('text',{x:W-2,y:y+26,fill:rr>=BE?'#1d9d5a':(rr>=0.65?'#c77700':'#d0342c'),'font-size':15,'font-weight':700,'text-anchor':'end'})).textContent=isFinite(rr)?roiPct(rr):'—';
     // 收入构成写清楚：金额 + 占比
     const tx=el('text',{x:PL,y:y+52,'font-size':12,'font-weight':600});
     const t1=el('tspan',{fill:'#0071e3'});
@@ -667,7 +667,7 @@ incomeBars(document.getElementById('chartKind'),[{label:'视频',...V},{label:'�
 incomeBars(document.getElementById('chartBh'),[{label:'purchase 系',...PU},{label:'install 系',...IN}]);
 
 // ---------- 排行榜（收入 / 花费 共用渲染） ----------
-const roiCls0 = v => v>=1?'roi-good':(v>=0.5?'roi-mid':'roi-bad');
+const roiCls0 = v => v>=1.3?'roi-good':(v>=0.65?'roi-mid':'roi-bad');
 const incRows = [...rows].sort((a,b)=>b.total_rev-a.total_rev).slice(0,15);
 const spendRows = [...rows].sort((a,b)=>b.spend-a.spend).slice(0,15);
 
@@ -771,8 +771,8 @@ wireRank('chartSpend', spendRows);
     const x=xOf(v);
     s.appendChild(el('text',{x:x,y:H-18,fill:'#86868b','font-size':11,'text-anchor':'middle'})).textContent='$'+(v>=1000?(v/1000)+'k':v);
   });
-  s.appendChild(el('line',{x1:PL,y1:yOf(1),x2:W-PR,y2:yOf(1),stroke:'#ff3b30','stroke-dasharray':'4 4','stroke-width':1}));
-  s.appendChild(el('text',{x:W-PR,y:yOf(1)-5,fill:'#ff3b30','font-size':10,'text-anchor':'end'})).textContent='ROI = 100%';
+  s.appendChild(el('line',{x1:PL,y1:yOf(1.3),x2:W-PR,y2:yOf(1.3),stroke:'#ff3b30','stroke-dasharray':'4 4','stroke-width':1}));
+  s.appendChild(el('text',{x:W-PR,y:yOf(1.3)-5,fill:'#ff3b30','font-size':10,'text-anchor':'end'})).textContent='ROI = 130%';
   s.appendChild(el('text',{x:PL+iw/2,y:H-2,fill:'#86868b','font-size':11,'text-anchor':'middle'})).textContent='素材花费（USD，对数轴）';
   const mx=Math.max(...pts.map(p=>p.total_rev));
   pts.forEach(r=>{
@@ -803,7 +803,7 @@ document.getElementById('wallGrid').innerHTML=wallRows.map((r,i)=>{
   return `<div class="tile" data-i="${i}">
     ${ph}
     ${r.kind==='视频'?'<div class="play">▶</div>':''}
-    <div class="badge ${rv>=1?'good':'bad'}">${rv.toFixed(2)}</div>
+    <div class="badge ${rv>=1.3?'good':'bad'}">${rv.toFixed(2)}</div>
     <div class="ov"><div class="tn">${esc(r.name)}</div>
       <div class="tm">收入 $${Math.round(r.total_rev)} · 花费 $${Math.round(r.spend)}</div></div>
   </div>`;
@@ -846,7 +846,7 @@ document.getElementById('lbn').onclick=e=>{e.stopPropagation();cur=(cur+1)%list.
 // ---------- 表格 ----------
 const tbody=document.querySelector('#tb tbody'),tfoot=document.querySelector('#tb tfoot');
 let S={k:'total_rev',d:-1},Q='',FK='',FB='';
-const roiCls=v=>v>=1?'roi-good':(v>=0.5?'roi-mid':'roi-bad');
+const roiCls=v=>v>=1.3?'roi-good':(v>=0.65?'roi-mid':'roi-bad');
 function cellThumb(r){
   const a=AMAP[r.name]||{};
   if(!a.thumb) return `<div class="thumb-wrap empty"><div class="thumb">—</div></div>`;
@@ -1169,7 +1169,7 @@ document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',e
   const shown=MS.filter(m=>m.roi_now<=CAP);
 
   const svg=document.getElementById('tc10'),W=1040,H=460,pad={l:58,r:210,t:20,b:38};
-  const yMax=1.25;
+  const yMax=1.5;
   const X=i=>pad.l+i*(W-pad.l-pad.r)/(total-1);
   const Y=v=>H-pad.b-(v/yMax)*(H-pad.t-pad.b);
   const tip=document.getElementById('t10tip');
@@ -1190,9 +1190,9 @@ document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',e
   svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:H-pad.b,y2:H-pad.b,stroke:'#d2d2d7','stroke-width':1}));
 
   svg.appendChild(mk('rect',{x:X(nAct-1),y:pad.t-6,width:W-pad.r-X(nAct-1)+6,height:H-pad.b-pad.t+6,fill:'#f5f5f7','fill-opacity':.75}));
-  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:C.red,'stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
-  const rl=mk('text',{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:C.red,'font-weight':600});
-  rl.textContent='回本线 100%';svg.appendChild(rl);
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1.3),y2:Y(1.3),stroke:C.red,'stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const rl=mk('text',{x:pad.l+4,y:Y(1.3)-7,'font-size':11,fill:C.red,'font-weight':600});
+  rl.textContent='回本线 130%';svg.appendChild(rl);
   svg.appendChild(mk('line',{x1:X(nAct-1),x2:X(nAct-1),y1:pad.t-6,y2:H-pad.b,stroke:'#c7c7cc','stroke-width':1,'stroke-dasharray':'4 4'}));
 
   const ends=[], groups=[];
@@ -1291,7 +1291,7 @@ document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',e
   const tip=document.getElementById('t10tip');
 
   const W=1040,H=420,pad={l:58,r:214,t:20,b:38};
-  const yMax=1.4;
+  const yMax=1.5;
   const X=i=>pad.l+i*(W-pad.l-pad.r)/(total-1);
   const Y=v=>H-pad.b-(Math.min(v,yMax)/yMax)*(H-pad.t-pad.b);
 
@@ -1309,9 +1309,9 @@ document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',e
      t.textContent=xlabs[i];svg.appendChild(t);
    });}
   svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:H-pad.b,y2:H-pad.b,stroke:'#d2d2d7','stroke-width':1}));
-  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1),y2:Y(1),stroke:C.red,'stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
-  const rl=mk('text',{x:pad.l+4,y:Y(1)-7,'font-size':11,fill:C.red,'font-weight':600});
-  rl.textContent='回本线 100%';svg.appendChild(rl);
+  svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1.3),y2:Y(1.3),stroke:C.red,'stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const rl=mk('text',{x:pad.l+4,y:Y(1.3)-7,'font-size':11,fill:C.red,'font-weight':600});
+  rl.textContent='回本线 130%';svg.appendChild(rl);
 
   const ends=[], groups=[];
   MS.slice().sort((a,b)=>a.roi_now-b.roi_now).forEach(m=>{
