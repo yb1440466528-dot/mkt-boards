@@ -61,9 +61,9 @@ D['fit_info'] = {
 CHART1_JS = r'''/* ---------- 图1 累计 ROI：真实 vs 预测 ---------- */
 (function(){
   const svg=document.getElementById('c1'), W=1000,H=420,pad={l:56,r:132,t:26,b:40};
-  const act=D.curveB, fc=D.forecast||[];
+  const act=D.curveB, fc=D.forecast||[], fd=D.forecast_doc||[];
   const maxD=fc.length?fc[fc.length-1].d:Math.max(...act.map(a=>a.d));
-  const _peak=Math.max(...act.map(a=>a.roi), ...(fc.length?fc.map(c=>c.roi):[0]));
+  const _peak=Math.max(...act.map(a=>a.roi), ...(fc.length?fc.map(c=>c.roi):[0]), ...(fd.length?fd.map(c=>c.roi):[0]));
   const yMax=Math.max(1.5, Math.min(2.5, Math.ceil(_peak*1.18*20)/20));
   const X=d=>pad.l+(d/maxD)*(W-pad.l-pad.r);
   const Y=v=>H-pad.b-(Math.min(v,yMax)/yMax)*(H-pad.t-pad.b);
@@ -75,9 +75,13 @@ CHART1_JS = r'''/* ---------- 图1 累计 ROI：真实 vs 预测 ---------- */
   svg.appendChild(mk('line',{x1:pad.l,x2:W-pad.r,y1:Y(1.3),y2:Y(1.3),stroke:'#d0342c','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'6 4'}));
   const rl=mk('text',{x:W-pad.r+4,y:Y(1.3)+4,'font-size':11,fill:'#d0342c','font-weight':600});rl.textContent='回本线 130%';svg.appendChild(rl);
   const dp=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
-  // 预测（橙虚线，D0–D30）
+  // 预测（橙虚线 = Hill 拟合，D0–D30）
   if(fc.length){
     svg.appendChild(mk('path',{d:dp(fc.map(c=>[X(c.d),Y(c.roi)])),fill:'none',stroke:'#c77700','stroke-width':2.2,'stroke-dasharray':'7 5','stroke-opacity':.9}));
+  }
+  // 预测（紫虚线 = 文档法：留存幂函数 × ARPDAU 滚动，D0–D30）
+  if(fd.length){
+    svg.appendChild(mk('path',{d:dp(fd.map(c=>[X(c.d),Y(c.roi)])),fill:'none',stroke:'#9b30d9','stroke-width':2.4,'stroke-dasharray':'9 4 2 4','stroke-opacity':.95}));
   }
   // 真实（蓝实线，D0–Dmax_actual）
   const a=act.map(c=>[X(c.d),Y(c.roi)]);
@@ -101,15 +105,24 @@ CHART1_JS = r'''/* ---------- 图1 累计 ROI：真实 vs 预测 ---------- */
   if(fc.length){
     const fe=fc[fc.length-1];
     svg.appendChild(mk('circle',{cx:X(fe.d),cy:Y(fe.roi),r:3.6,fill:'#fff',stroke:'#c77700','stroke-width':2}));
-    const t2=mk('text',{x:X(fe.d)-6,y:Y(fe.roi)-12,'text-anchor':'end','font-size':12,fill:'#c77700','font-weight':700});
-    t2.textContent='D'+fe.d+' 预测 '+pct(fe.roi);svg.appendChild(t2);
+    const t2=mk('text',{x:X(fe.d)-6,y:Y(fe.roi)+20,'text-anchor':'end','font-size':12,fill:'#c77700','font-weight':700});
+    t2.textContent='D'+fe.d+' AI预测 '+pct(fe.roi);svg.appendChild(t2);
+  }
+  // 文档法终值（D30）
+  if(fd.length){
+    const de=fd[fd.length-1];
+    svg.appendChild(mk('circle',{cx:X(de.d),cy:Y(de.roi),r:3.6,fill:'#fff',stroke:'#9b30d9','stroke-width':2}));
+    const t3=mk('text',{x:X(de.d)-6,y:Y(de.roi)-12,'text-anchor':'end','font-size':12,fill:'#9b30d9','font-weight':700});
+    t3.textContent='D'+de.d+' 数分文档预测 '+pct(de.roi);svg.appendChild(t3);
   }
   // 图例
   const lg=mk('g',{});
   lg.appendChild(mk('line',{x1:pad.l+6,y1:14,x2:pad.l+34,y2:14,stroke:'#0071e3','stroke-width':2.8}));
   const t4=mk('text',{x:pad.l+40,y:18,'font-size':11.5,fill:'#6e6e73'});t4.textContent='每日真实累计 ROI';lg.appendChild(t4);
   lg.appendChild(mk('line',{x1:pad.l+196,y1:14,x2:pad.l+224,y2:14,stroke:'#c77700','stroke-width':2.2,'stroke-dasharray':'7 5'}));
-  const t5=mk('text',{x:pad.l+230,y:18,'font-size':11.5,fill:'#6e6e73'});t5.textContent='预测（只用 D0–D7 拟合，外推到 D30）';lg.appendChild(t5);
+  const t5=mk('text',{x:pad.l+230,y:18,'font-size':11.5,fill:'#6e6e73'});t5.textContent='AI预测';lg.appendChild(t5);
+  lg.appendChild(mk('line',{x1:pad.l+416,y1:14,x2:pad.l+444,y2:14,stroke:'#9b30d9','stroke-width':2.4,'stroke-dasharray':'9 4 2 4'}));
+  const t6=mk('text',{x:pad.l+450,y:18,'font-size':11.5,fill:'#6e6e73'});t6.textContent='数分文档预测';lg.appendChild(t6);
   svg.appendChild(lg);
 })();
 
@@ -183,7 +196,7 @@ footer{{padding:40px 0 60px;color:var(--ink3);font-size:12px;border-top:1px soli
 
 <section>
   <h2>累计 ROI 曲线</h2>
-  <p class="lead">横轴＝安装后第几天。实线＝每日真实累计 ROI（到 D{curve[-1]['d']}）；虚线＝只用 D0–D7 拟合的预测曲线（外推到 D30）。红线是回本线。</p>
+  <p class="lead">横轴＝安装后第几天。蓝实线＝每日真实累计 ROI（到 D{curve[-1]['d']}）；橙虚线＝AI预测；紫点划线＝数分文档预测。两条预测都只用 D0–D7、外推到 D30。红线是 130% 回本线。</p>
   <svg id="c1" viewBox="0 0 1000 420" preserveAspectRatio="none"></svg>
 </section>
 

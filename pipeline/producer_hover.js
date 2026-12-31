@@ -60,27 +60,30 @@
     svg.addEventListener('mouseleave', () => { g.setAttribute('opacity', 0); tip.style.opacity = 0; });
   }
 
-  /* 图1 累计 ROI：真实 vs 预测（只用 D0–D7 拟合） */
+  /* 图1 累计 ROI：真实 vs Hill 预测 vs 文档法预测 */
 (function () {
-  const act = D.curveB || [], fc = D.forecast || [];
+  const act = D.curveB || [], fc = D.forecast || [], fd = D.forecast_doc || [];
   if (!act.length || !fc.length) return;
   const pad = { l: 56, r: 132, t: 26, b: 40 }, W = 1000, H = 420;
-  const _peak = Math.max(...act.map(a => a.roi), ...fc.map(c => c.roi));
+  const _peak = Math.max(...act.map(a => a.roi), ...fc.map(c => c.roi), ...fd.map(c => c.roi));
   const yMax = Math.max(1.5, Math.min(2.5, Math.ceil(_peak * 1.18 * 20) / 20));
   const maxD = Math.max(...fc.map(c => c.d));
   const X = d => pad.l + (d / maxD) * (W - pad.l - pad.r);
-  const valsAct = {}, valsFc = {};
+  const valsAct = {}, valsFc = {}, valsFd = {};
   act.forEach(c => { valsAct[c.d] = c.roi; });
   fc.forEach(c => { valsFc[c.d] = c.roi; });
+  fd.forEach(c => { valsFd[c.d] = c.roi; });
+  const series = [
+    { name: '真实', color: '#0071e3', vals: valsAct, fmt: pct },
+    { name: 'AI预测', color: '#c77700', vals: valsFc, fmt: pct }
+  ];
+  if (fd.length) series.push({ name: '数分文档预测', color: '#9b30d9', vals: valsFd, fmt: pct });
   attach('c1', {
     W, H, pad, yMax,
     days: Array.from({ length: maxD + 1 }, (_, i) => i),
     xOf: X,
     title: d => '安装后第 ' + d + ' 天' + (valsAct[d] === undefined ? '（预测）' : ''),
-    series: [
-      { name: '真实', color: '#0071e3', vals: valsAct, fmt: pct },
-      { name: '预测', color: '#c77700', vals: valsFc, fmt: pct }
-    ]
+    series: series
   });
 })();
 

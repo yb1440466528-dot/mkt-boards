@@ -138,6 +138,7 @@ adv_beh_raw = collections.defaultdict(float)
 adv_other = 0.0
 pur_beh_raw = collections.defaultdict(float)
 pur_all = 0.0
+act_by_n = collections.defaultdict(set)
 
 for r in csv.DictReader(open(RAW, encoding='utf-8-sig', newline='')):
     it = (r.get('Install Time') or '')[:10]
@@ -152,6 +153,7 @@ for r in csv.DictReader(open(RAW, encoding='utf-8-sig', newline='')):
     c = (r.get('Campaign') or '').lower()
     bh = 'purchase' if 'purchase' in c else ('install' if 'install' in c else 'other')
     ev = r.get('Event Name')
+    act_by_n[n].add(r.get('AppsFlyer ID') or r.get('Advertising ID') or '')
     if ev == 'af_purchase':
         if (r.get('Media Source') or '') == 'Facebook Ads':
             _uid = r.get('AppsFlyer ID') or r.get('Advertising ID') or ''
@@ -197,6 +199,43 @@ for n in range(MAXD + 1):
     r_ = sum(pur.get((d, n), 0.0) for d in dates) * scale + sum(adv.get((d, n), 0.0) for d in dates)
     cum += r_
     curve.append({'d': n, 'rev': round(cum, 2), 'roi': round(cum / spend, 4)})
+
+# ---------- 4b. 文档方法预测：留存幂函数 r=a·t^-b × ARPDAU 滚动加权（40% 去极值均值 + 60% 上一天），外推到 D30 ----------
+import math
+forecast_doc, doc_info = [], {}
+try:
+    _A1 = len(act_by_n.get(0, ()))
+    _rv = [sum(pur.get((d, n), 0.0) for d in dates) * scale + sum(adv.get((d, n), 0.0) for d in dates)
+           for n in range(MAXD + 1)]
+    if _A1 >= 20 and len(_rv) >= 7:
+        _rs = [len(act_by_n.get(n, set())) / _A1 for n in range(1, 7)]
+        _lx = [math.log(t) for t in range(2, 8)]
+        _ly = [math.log(max(x, 1e-6)) for x in _rs]
+        _mx = sum(_lx) / len(_lx); _my = sum(_ly) / len(_ly)
+        _sl = sum((x - _mx) * (y - _my) for x, y in zip(_lx, _ly)) / sum((x - _mx) ** 2 for x in _lx)
+        _b = -_sl; _a = math.exp(_my + _b * _mx)
+        _p = {}
+        for _t in range(1, 8):
+            _an = len(act_by_n.get(_t - 1, set()))
+            _p[_t] = _rv[_t - 1] / _an if _an else 0.0
+        _pp = dict(_p)
+        _cum = sum(_rv[:7])
+        _cums = [0.0] * 31
+        _run = 0.0
+        for _d in range(0, 7):
+            _run += _rv[_d]
+            _cums[_d] = _run
+        for _t in range(8, 32):   # d=30 对应 t=31（D1 = 安装当天）
+            _win = [_pp[k] for k in range(_t - 7, _t)]
+            _ws = sorted(_win)[1:-1]
+            _pp[_t] = 0.4 * (sum(_ws) / len(_ws)) + 0.6 * _pp[_t - 1]
+            _cum += _A1 * (_a * _t ** (-_b)) * _pp[_t]
+            _cums[_t - 1] = _cum
+        forecast_doc = [{'d': _d, 'rev': round(_cums[_d], 2), 'roi': round(_cums[_d] / spend, 4) if spend else 0}
+                        for _d in range(0, 31)]
+        doc_info = {'a': round(_a, 5), 'b': round(_b, 5), 'A1': _A1, 'd30_roi': round(_cums[30] / spend, 4) if spend else 0}
+except Exception as _e:
+    forecast_doc, doc_info = [], {}
 
 # ---------- 5. 每个安装日 ----------
 cohorts = []
@@ -292,6 +331,8 @@ out = {
     'cohorts': cohorts,
     'purchase_cohorts': [{k: v for k, v in c.items() if k != 'cpi'} for c in pur_c],
     'behavior_curves': beh_curves,
+    'forecast_doc': forecast_doc,
+    'doc_info': doc_info,
     'behavior_spend': behavior_spend,
     'iap_beh': {k: round(v, 2) for k, v in iap_beh.items()},
     'adv_beh': {k: round(v, 2) for k, v in adv_beh.items()},
